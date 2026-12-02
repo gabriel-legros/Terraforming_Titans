@@ -40,7 +40,7 @@ setLanguageData({
     "projects": {
       "earthProbe": {
         "investigation": "Earth investigation",
-        "reconstruction": "Earth’s final minutes",
+        "reconstruction": "Earth’s final minutes (by eklaell)",
         "puzzleAlt": "{done} of {total} pieces of the artist’s rendition have been uncovered.",
         "mars": "Chaos on Mars",
         "chaosPercent": "Chaos (%)",
