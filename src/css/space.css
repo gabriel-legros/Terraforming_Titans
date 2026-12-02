@@ -1114,6 +1114,15 @@
   white-space: nowrap;
 }
 
+#space-story .space-galactic-population-sidebar-toggle .ui-toggle__label {
+  color: var(--space-fg);
+}
+
+#space-story .space-galactic-population-sidebar-toggle:not(.is-on) .ui-toggle__track {
+  background-color: #263750;
+  border-color: #7898bd;
+}
+
 .space-sliders-section {
   margin-top: 12px;
   padding-top: 12px;

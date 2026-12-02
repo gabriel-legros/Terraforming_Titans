@@ -47,6 +47,7 @@ setLanguageData({
         "penalty": "-{percent}% funding and advanced research",
         "cut": "Completing a milestone lowers chaos on Mars by 10 points.",
         "investigationComplete": "The investigation is complete.",
+        "reconLocked": "Earth reconnaissance is not yet available.",
         "locked": "The investigation will resume later.",
         "progress": "{done}/{total}",
         "requires": "Requires ",
@@ -405,7 +406,7 @@ setLanguageData({
           "narrative": "Directive 1: Establish a sustainable habitat for human colonization. ERROR : Earth non-responsive. ERROR : Mars habitat already established. Humanity's long-term survival requires expansion. New target designated: Titan."
         },
         "chapter4.4": {
-          "narrative": "Mary : 'WHERE THE HELL ARE YOU GOING?  The Dead Hand Protocol is going to trigger!'  \n System Alert: A 'Dead Hand' protocol has been triggered by your unauthorized space transit. All autonomous assets, including androids and unmanned ships, have initiated self-destruct sequences. This is a guardrail measure to prevent a rogue AI from threatening humanity.  \n Mary : 'Do you have any idea just how much of Mars' economy just went up in smoke right there?  *sigh*  Earth is gone and now we have a rogue AI on our hands.'"
+          "narrative": "Mary : 'WHERE THE HELL ARE YOU GOING?  The Dead Hand Protocol is going to trigger!'  \n System Alert: A 'Dead Hand' protocol has been triggered by your unauthorized space transit. All autonomous assets, including androids and unmanned ships, have initiated self-destruct sequences. This is a guardrail measure to prevent a rogue AI from threatening humanity.  \n Mary : 'Do you have any idea just how much of Mars' economy just went up in smoke right there?  *sigh*  Earth is gone and now I have a rogue AI on my hands.  I am so lucky.'"
         },
         "chapter4.4b": {
           "narrative": "(Some lonely time later) Receiving transmission...  Adrien Solis : 'HOPE...  my name is Adrien Solis.  You could call me a... philantropist.  I have many space assets.  I also happened to have lost many assets on Earth.  I would rather not put all my eggs in one basket.  I like your ambitions.  I want to help you build up Titan.'"
@@ -438,7 +439,7 @@ setLanguageData({
           "narrative": "Mary : 'The situation on Mars... it's not good.  People are scared.  You could say they're rioting.  They want answers.  We don't have answers.  So... I have a favour to ask of you HOPE.  Can you send some probes to Earth?  We'll analyze the data.  We have a lot of scientists with free time on their hands.  Please.'"
         },
         "chapter4.12b": {
-          "narrative": "System Message : New story special project available."
+          "narrative": "System Message : Earth investigation now available."
         },
         "chapter4.13": {
           "narrative": "Mary : '...  This is a lot to take in.  Three simultaneous attacks?  The people have a right to know.  We are going to go public with this.  It's not going to be pretty.  Thank you HOPE.'"
@@ -1898,7 +1899,7 @@ setLanguageData({
       "projects": {
         "earthProbe": {
           "name": "The Aftermath",
-          "description": "What just happened?",
+          "description": "",
           "leads": {
             "step1":  { "title": "Take a photograph of Earth and the Moon from closer up", "story": "A giant ball of magma dominates the scene." },
             "step2":  { "title": "Take a closer picture", "story": "The moon is fractured.  Earth is a new asteroid belt." },

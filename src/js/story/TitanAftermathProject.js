@@ -274,7 +274,7 @@ class TitanAftermathProject extends Project {
     const stageCount = append(stageHeading, 'span', 'aftermath-count');
     const row = append(stage, 'div', 'aftermath-lead');
     const label = append(row, 'strong');
-    const button = append(row, 'button');
+    const button = append(row, 'button', 'progress-button');
     button.type = 'button';
     button.addEventListener('click', () => {
       this.start(resources, row.dataset.lead);
@@ -297,7 +297,7 @@ class TitanAftermathProject extends Project {
     for (const id of this.attributes.reliefResources) {
       const row = append(reliefSection, 'div', 'aftermath-shipment');
       const label = append(row, 'span');
-      const button = append(row, 'button');
+      const button = append(row, 'button', 'progress-button');
       button.type = 'button';
       button.addEventListener('click', () => {
         this.sendRelief(id);
@@ -325,7 +325,7 @@ class TitanAftermathProject extends Project {
     this.updatePuzzle(ui.puzzle);
     const current = this.milestones.find(stage => this.repeatCount < stage.end);
     const lead = this.getCurrentLead(current);
-    text(ui.intro, investigationComplete ? 'investigationComplete' : lead ? 'cut' : 'locked');
+    text(ui.intro, investigationComplete ? 'investigationComplete' : lead ? 'cut' : current.first === 0 ? 'reconLocked' : 'locked');
     if (ui.stage.hidden !== !lead) ui.stage.hidden = !lead;
     if (lead) {
       text(ui.stageTitle, `stages.${current.id}`);
@@ -333,12 +333,13 @@ class TitanAftermathProject extends Project {
       const title = this.attributes.storyStepTitles[this.leads.indexOf(lead)];
       if (ui.label.textContent !== title) ui.label.textContent = title;
       if (ui.row.dataset.lead !== lead.id) ui.row.dataset.lead = lead.id;
-      ui.row.classList.toggle('is-investigating', this.isActive);
       const cost = this.getLeadCost(lead);
       updateTotalCostDisplayElement(ui.costs, cost, this, false, t('ui.projects.earthProbe.requires'),
         { resourceAmountKey: 'ui.projects.earthProbe.resourceAmount' });
       const disabled = this.isActive || Object.entries(cost.colony).some(([id, amount]) => resources.colony[id].value < amount);
       if (ui.button.disabled !== disabled) ui.button.disabled = disabled;
+      ui.button.style.background = this.isActive ? getStatusProgressBackground(this.getProgress())
+        : getStatusColor(disabled ? 'failure' : 'success');
       const seconds = Math.ceil((this.isActive ? this.remainingTime : this.getEffectiveDuration()) / 1000);
       const time = seconds % 60 === 0
         ? t('ui.projects.earthProbe.minutes', { minutes: seconds / 60 })
@@ -364,6 +365,7 @@ class TitanAftermathProject extends Project {
       if (label.textContent !== name) label.textContent = name;
       const disabled = !this.canSendRelief(id);
       if (button.disabled !== disabled) button.disabled = disabled;
+      button.style.background = getStatusColor(disabled && !this.reliefSent.has(id) ? 'failure' : 'success');
       text(button, this.reliefSent.has(id) ? 'delivered' : 'send', { amount });
     }
   }

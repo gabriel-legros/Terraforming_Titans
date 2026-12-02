@@ -22,7 +22,7 @@ progressTitan.storyProjects.earthProbe = {
     milestones: [
       // Chapter 4 adds 10 components, 10 electronics or 10k energy per lead when used.
       // Research starts at 2k on lead 3 and rises by 1k per lead.
-      { id: 'debris', leads: [
+      { id: 'debris', requiresFlag: 'earthRecon', leads: [
         { id: 'photograph', cost: { components: 10, electronics: 10, energy: 10000 } },
         { id: 'thermal', cost: { electronics: 20, energy: 20000 } },
         { id: 'orbit', cost: { components: 30, research: 2000 } }
@@ -63,7 +63,24 @@ progressTitan.chapters.push(
     narrative: "Mary : 'WHERE THE HELL ARE YOU GOING?  The Dead Hand Protocol is going to trigger!'  \n System Alert: A 'Dead Hand' protocol has been triggered by your unauthorized space transit. All autonomous assets, including androids and unmanned ships, have initiated self-destruct sequences. This is a guardrail measure to prevent a rogue AI from threatening humanity.  \n Mary : 'Do you have any idea just how much of Mars' economy just went up in smoke right there?  *sigh*  Earth is gone and now we have a rogue AI on our hands.'",
     prerequisites: ["chapter4.3"],
     objectives: [],
-    reward: []
+    reward: [
+      {
+        target: 'project',
+        targetId: 'earthProbe',
+        type: 'enable',
+        effectId: 'story-chapter4.12-0'
+      },
+      { target: 'tab', targetId: 'special-projects', type: 'activateTab', onLoad: false },
+      {
+        target: 'projectManager',
+        type: 'activateSubtab',
+        subtabClass: 'projects-subtab',
+        contentClass: 'projects-subtab-content',
+        targetId: 'story-projects',
+        unhide: true,
+        onLoad: false
+      }
+    ]
   },
   {
     id: "chapter4.4b",
@@ -241,7 +258,10 @@ progressTitan.chapters.push(
       {
         target: 'project',
         targetId: 'earthProbe',
-        type: 'enable'
+        type: 'booleanFlag',
+        flagId: 'earthRecon',
+        value: true,
+        effectId: 'story-titan-earth-recon'
       },
       {
         target: 'projectManager',
@@ -258,7 +278,7 @@ progressTitan.chapters.push(
     id: "chapter4.12b",
     type: "journal",
     chapter: 4,
-    narrative: "System Message : New story special project available.",
+    narrative: "System Message : Earth investigation now available.",
     prerequisites: ["chapter4.12"],
     objectives: [{
       type: 'project',

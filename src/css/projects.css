@@ -388,40 +388,6 @@
     font-weight: 600;
 }
 
-.aftermath-lead button,
-.aftermath-shipment button {
-    min-height: 1.65rem;
-    padding: .2rem .55rem;
-    border-radius: .3rem;
-    font-family: inherit;
-    font-size: .8rem;
-    font-weight: 600;
-    line-height: 1.3;
-    cursor: pointer;
-}
-
-.aftermath-panel :is(.aftermath-lead, .aftermath-shipment) button:disabled {
-    color: inherit;
-    opacity: .65;
-    cursor: default;
-}
-
-.aftermath-panel button:focus-visible {
-    outline: 2px solid #c48648;
-    outline-offset: 2px;
-}
-
-.aftermath-lead.is-investigating {
-    background: linear-gradient(90deg, #cc89441c, transparent);
-    box-shadow: inset 3px 0 #c48648;
-}
-
-.aftermath-lead.is-investigating button:disabled {
-    color: inherit;
-    opacity: 1;
-    font-variant-numeric: tabular-nums;
-}
-
 .aftermath-costs {
     grid-column: 1 / -1;
     line-height: 1.5;
