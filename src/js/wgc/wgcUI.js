@@ -841,6 +841,16 @@ function getWGCAdjacentMemberSlot(teamIndex, slotIndex, direction) {
   return null;
 }
 
+function formatWGCMemberLevelLine(member) {
+  return getWGCText('memberLevelLine', 'Level: {level} | XP: {xp} / {xpReq} | HP: {hp} / {hpMax}', {
+    level: formatNumber(member?.level ?? 1, true, 3),
+    xp: formatNumber(Math.floor(member?.xp || 0), true, 2),
+    xpReq: formatNumber(member?.getXPForNextLevel() ?? 10, true, 2),
+    hp: formatNumber(member?.health ?? 100, true, 2),
+    hpMax: formatNumber(member?.maxHealth ?? 100, true, 2)
+  });
+}
+
 function openRecruitDialog(teamIndex, slotIndex, member) {
   closeRecruitDialog();
   if (member) member.isBeingEdited = true;
@@ -978,20 +988,9 @@ function openRecruitDialog(teamIndex, slotIndex, member) {
     wit: member ? member.wit : baseStats.wit
   };
 
-  const lvl = member ? member.level : 1;
-  const xp = member ? Math.floor(member.xp || 0) : 0;
-  const xpReq = member ? member.getXPForNextLevel() : 10;
-  const hp = member ? member.health : 100;
-  const hpMax = member ? member.maxHealth : 100;
   const level = document.createElement('div');
   level.classList.add('wgc-member-level');
-  level.textContent = getWGCText('memberLevelLine', 'Level: {level} | XP: {xp} / {xpReq} | HP: {hp} / {hpMax}', {
-    level: lvl,
-    xp,
-    xpReq: formatNumber(xpReq, false, 2),
-    hp: formatNumber(hp),
-    hpMax
-  });
+  level.textContent = formatWGCMemberLevelLine(member);
 
   const metaRow = document.createElement('div');
   metaRow.classList.add('wgc-member-meta');
@@ -1885,14 +1884,7 @@ function updateWGCUI() {
     const statValues = activeDialog._statValues || null;
     const syncAutoInputs = activeDialog._syncAutoInputs || null;
     if (lvlEl) {
-      const xpReq = m.getXPForNextLevel();
-      lvlEl.textContent = getWGCText('memberLevelLine', 'Level: {level} | XP: {xp} / {xpReq} | HP: {hp} / {hpMax}', {
-        level: m.level,
-        xp: Math.floor(m.xp || 0),
-        xpReq: formatNumber(xpReq, false, 2),
-        hp: formatNumber(m.health),
-        hpMax: m.maxHealth
-      });
+      lvlEl.textContent = formatWGCMemberLevelLine(m);
     }
     if (remSpan) {
       remSpan.textContent = getWGCText('pointsLeft', 'Points left: {value}', {
