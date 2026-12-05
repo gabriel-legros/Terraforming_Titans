@@ -1773,7 +1773,7 @@ const researchParameters = {
         id: 'hyperion_lantern',
         name: '',
         description: '',
-        cost: { advancedResearch: 10000 },
+        cost: { advancedResearch: 5000 },
         prerequisites: [],
         effects: [
           {

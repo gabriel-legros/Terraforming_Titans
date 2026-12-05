@@ -388,6 +388,11 @@
     font-weight: 600;
 }
 
+.aftermath-lead > .progress-button {
+    inline-size: 8rem;
+    max-inline-size: 100%;
+}
+
 .aftermath-costs {
     grid-column: 1 / -1;
     line-height: 1.5;

@@ -1907,7 +1907,7 @@ setLanguageData({
             "step4":  { "title": "Look at where Asia should be", "story": "Earth is emitting vast amount of radiation from Asia." },
             "step5":  { "title": "Look at where Europe should be", "story": "European lava seas show signs of extreme disintegration." },
             "step6":  { "title": "Look at where North America should be", "story": "A massive crater points at an impact of sorts." },
-            "step7":  { "title": "Look at where South America should be", "story": "Earth is emitting vas amount of radiation from South America." },
+            "step7":  { "title": "Look at where South America should be", "story": "Earth is emitting vast amount of radiation from South America." },
             "step8":  { "title": "Decipher the European strike", "story": "Extremely powerful laser weaponry?" },
             "step9":  { "title": "Decipher the North American strike", "story": "A high-velocity asteroid impact?" },
             "step10": { "title": "Decipher the Asian strike", "story": "A positron beam?" },
