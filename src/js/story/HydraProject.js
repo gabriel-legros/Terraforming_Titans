@@ -461,7 +461,12 @@ class HydraProject extends ArtificialSkyProject {
     if (this.coreMass) terraforming.celestialParameters.coreHeatFlux = this.baseCoreHeatFlux;
   }
 
-  cleanupForReset() { if (this.coreMass) this.clearHydraEffects(); }
+  cleanupForReset() {
+    if (!this.coreMass) return;
+    this.clearHydraEffects();
+    // The project card can reuse this instance on a later visit.
+    this.coreMass = null;
+  }
 
   getResourceExecutionDeltaTime(deltaTime) { return deltaTime; }
 
