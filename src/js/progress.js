@@ -184,6 +184,7 @@ class StoryManager {
         this.waitingForJournalEventId = null; // <<< NEW: Track the ID of the journal event we're waiting for
         this.currentChapter = null;
         this.currentChapterPlanet = null;
+        this.storyBranch = null;
 
         // --- Add event listener for journal completion ---
         this.boundHandleJournalFinished = this.handleJournalFinished.bind(this);
@@ -316,10 +317,24 @@ class StoryManager {
 
     }
 
+    setStoryBranch(branch) {
+        this.storyBranch = branch;
+        for (const id of this.activeEventIds) {
+            const event = this.findEventById(id);
+            if (event && event.chapter !== -1 && event.branch !== branch) {
+                this.activeEventIds.delete(id);
+            }
+        }
+        if (!this.activeEventIds.has(this.waitingForJournalEventId)) {
+            this.waitingForJournalEventId = null;
+        }
+    }
+
     activateEvent(event) { // Keep as is
         if (!event || this.activeEventIds.has(event.id) || this.completedEventIds.has(event.id)) {
             return;
         }
+        if (this.storyBranch && event.chapter !== -1 && event.branch !== this.storyBranch) return;
         if (!event.activePlanet && typeof spaceManager !== 'undefined' && typeof spaceManager.getCurrentPlanetKey === 'function') {
             event.activePlanet = spaceManager.getCurrentPlanetKey();
         }
@@ -348,6 +363,7 @@ class StoryManager {
 
     checkActivationConditions(event) { // extended to support typed prerequisites
          if (!event) return false;
+         if (this.storyBranch && event.chapter !== -1 && event.branch !== this.storyBranch) return false;
          if (event.prerequisites && event.prerequisites.length > 0) {
              const allPrereqsMet = event.prerequisites.every(pr => this.isPrerequisiteMet(pr, event));
              return allPrereqsMet;
@@ -497,6 +513,10 @@ class StoryManager {
                const target = objective.quantity || objective.value || 0;
                return compareValues(current, target, objective.comparison);
           }
+          case 'dagonState':
+               return galaxyInvasionManager.dagon[objective.state] === true;
+          case 'dagonTentacles':
+               return galaxyInvasionManager.dagon.severedTentacles.length >= objective.count;
           case 'galaxySectorControl': {
                const sectorLabel = objective.sectorLabel || objective.sectorKey || objective.sector || objective.label;
                const sector = findGalaxySector(sectorLabel);
@@ -686,6 +706,13 @@ class StoryManager {
                const label = objective.labelKey ? t(objective.labelKey, null, objective.label || objective.actionId) : (objective.label || objective.actionId);
                return `${label} ${format(current, true)}/${format(target, true)}`;
           }
+          case 'dagonState':
+               return t(`ui.space.invasion.dagon.objectives.${objective.state}`);
+          case 'dagonTentacles':
+               return t('ui.space.invasion.dagon.objectives.severTentacles', {
+                    current: Math.min(galaxyInvasionManager.dagon.severedTentacles.length, objective.count),
+                    count: objective.count
+               });
           case 'condition': {
                return objective.description || '';
           }
@@ -769,6 +796,7 @@ class StoryManager {
     }
 
     shouldApplyEffect(effect) {
+        if (effect.excludePlanetId && effect.excludePlanetId === spaceManager.getCurrentPlanetKey()) return false;
         return !effect.planetId || effect.planetId === spaceManager.getCurrentPlanetKey();
     }
 
@@ -846,6 +874,7 @@ class StoryManager {
             return;
         }
         this.currentChapter = targetEvent.chapter;
+        this.setStoryBranch(targetEvent.branch);
         this.currentChapterPlanet = targetEvent.activePlanet || null;
 
         // Gather all prerequisite chapters recursively, including handling
@@ -859,6 +888,7 @@ class StoryManager {
                     proj.unlocked = true;
                     proj.repeatCount = Math.max(proj.repeatCount || 0, obj.repeatCount || 1);
                     proj.isCompleted = true;
+                    proj.applyEffects();
                 }
             }
         };
@@ -941,6 +971,7 @@ class StoryManager {
             completedEventIds: Array.from(this.completedEventIds),
             appliedEffects: this.appliedEffects,
             currentChapter: this.currentChapter,
+            storyBranch: this.storyBranch,
             currentChapterPlanet: this.currentChapterPlanet,
              // Save waiting state too!
             waitingForJournalEventId: this.waitingForJournalEventId,
@@ -1010,9 +1041,26 @@ class StoryManager {
 
         this.activeEventIds = new Set(savedState.activeEventIds || []);
         this.completedEventIds = new Set(savedState.completedEventIds || []);
+        // Older Dagon saves included the reboot in the opening journal entry.
+        if (this.activeEventIds.has('chapterA.1') || this.completedEventIds.has('chapterA.1')) {
+            this.completedEventIds.add('chapterA.reboot');
+        }
+        // Insert the tentacle milestones into older campaigns without restarting the finale.
+        if (this.completedEventIds.has('chapterA.4')) {
+            for (let count = 1; count <= 5; count++) this.completedEventIds.add(`chapterA.tentacles${count}`);
+        } else if (!this.completedEventIds.has('chapterA.tentacles5')) {
+            this.activeEventIds.delete('chapterA.4');
+        }
+        // The Mars water pump unlock moved from chapter3.2 to the any.waterPump trigger.
+        if (this.completedEventIds.delete('chapter3.2') | this.activeEventIds.delete('chapter3.2')) {
+            this.completedEventIds.add('any.waterPump');
+        }
         this.waitingForJournalEventId = savedState.waitingForJournalEventId || null; // <<< Load waiting state
         this.currentChapter = savedState.currentChapter || 0;
         this.currentChapterPlanet = savedState.currentChapterPlanet || null;
+        const branch = galaxyInvasionManager.dagon.started ? 'dagon' : savedState.storyBranch;
+        this.storyBranch = null;
+        if (branch) this.setStoryBranch(branch);
         this.suppressNavigationRewards = true;
 
         if (storyDebugMode) {
@@ -1077,6 +1125,7 @@ class StoryManager {
 class StoryEvent {
     constructor(config) {
         this.id = config.id;
+        this.branch = config.branch || 'main';
         this.chapter = config.chapter !== undefined ? config.chapter : getChapterNumber(config.id);
         this.type = config.type;
         this.parameters = config.parameters || {};

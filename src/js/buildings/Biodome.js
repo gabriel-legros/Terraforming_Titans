@@ -7,7 +7,6 @@ class Biodome extends Building {
   constructor(config, buildingName) {
     super(config, buildingName);
     this.baseBiomassRate = this.production.surface.biomass;
-    this.baseEnergyConsumption = this.consumption.colony.energy;
     this.workerProductivity = 1;
     this.refreshMetabolismRates();
   }
@@ -42,7 +41,7 @@ class Biodome extends Building {
     const baseBiomass = this.baseBiomassRate;
     const consumption = {
       colony: {
-        energy: this.baseEnergyConsumption,
+        energy: this._baseConsumption.colony.energy,
       },
     };
     const production = {
@@ -54,6 +53,7 @@ class Biodome extends Building {
     this.applyMetabolismMap(perBiomass.surface, 'surface', consumption, production);
     this.applyMetabolismMap(perBiomass.globalSurface || {}, 'surface', consumption, production);
     this.applyMetabolismMap(perBiomass.atmospheric, 'atmospheric', consumption, production);
+    this.applyMetabolismMap(perBiomass.colony || {}, 'colony', consumption, production);
 
     this.consumption = consumption;
     this.production = production;
@@ -71,13 +71,16 @@ class Biodome extends Building {
 
       if (value < 0) {
         const bucket = consumption[targetCategory] ?? (consumption[targetCategory] = {});
-        bucket[targetResource] = amount;
+        const existing = bucket[targetResource];
+        bucket[targetResource] = Object(existing) === existing
+          ? { ...existing, amount: existing.amount + amount }
+          : (existing || 0) + amount;
         continue;
       }
 
       if (value > 0) {
         const bucket = production[targetCategory] ?? (production[targetCategory] = {});
-        bucket[targetResource] = amount;
+        bucket[targetResource] = (bucket[targetResource] || 0) + amount;
       }
     }
   }

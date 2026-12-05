@@ -540,6 +540,16 @@ class SpaceStorageProject extends SpaceshipProject {
   }
 
   getResourceCapLimit(resourceKey, capOverrides = null) {
+    // Built-in resources are present on every world and share one allocation.
+    // Draft overrides and world-specific resource keys use a fresh calculation.
+    if (!capOverrides && SPACE_STORAGE_RESOURCE_KEYS.includes(resourceKey)) {
+      const capacity = this.maxStorage;
+      const cached = this.resourceCapLimitCache;
+      if (!cached || cached.capacity !== capacity || cached.caps !== this.resourceCaps) {
+        this.resourceCapLimitCache = { capacity, caps: this.resourceCaps, limits: this.getResourceCapLimits() };
+      }
+      return this.resourceCapLimitCache.limits[resourceKey];
+    }
     const limits = this.getResourceCapLimits(capOverrides);
     if (Object.prototype.hasOwnProperty.call(limits, resourceKey)) {
       return limits[resourceKey];
@@ -609,6 +619,7 @@ class SpaceStorageProject extends SpaceshipProject {
   }
 
   sanitizeResourceCaps() {
+    this.resourceCapLimitCache = null;
     for (const resourceKey in this.resourceCaps) {
       const setting = this.resourceCaps[resourceKey];
       if (!setting) {
@@ -2813,6 +2824,7 @@ class SpaceStorageProject extends SpaceshipProject {
 
   updateCostAndGains(elements) {
     if (!elements) return;
+    if (elements.storageCard?.classList.contains('collapsed') || elements.projectItem?.classList.contains('collapsed')) return;
     if (elements.costPerShipElement && this.attributes.costPerShip) {
       const costPerShip = this.calculateSpaceshipCost();
       const costPerShipText = Object.entries(costPerShip)

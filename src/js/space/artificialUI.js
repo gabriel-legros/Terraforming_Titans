@@ -71,6 +71,8 @@ const artificialUICache = {
   advancedSettingsOverlay: null,
   ignoreStrategicReserve: null,
   autoStart: null,
+  autoStartText: null,
+  autoStartMode: null,
   autoStore: null,
   autoStoreWithMaxStockpile: null,
   startBtn: null,
@@ -282,7 +284,7 @@ function syncHistoryActionButtons(row, entry) {
   if (!cells.discardBtn && entry.canDiscard) {
     const discardBtn = document.createElement('button');
     discardBtn.className = 'artificial-history-travel-btn artificial-history-discard-btn';
-    discardBtn.addEventListener('click', (event) => {
+    addTrackedUIListener(row, discardBtn, 'click', (event) => {
       event.stopPropagation();
       artificialManager.discardStoredWorld(row.dataset.historyId);
     });
@@ -297,7 +299,7 @@ function syncHistoryActionButtons(row, entry) {
   if (!cells.travelBtn && entry.canTravel) {
     const travelBtn = document.createElement('button');
     travelBtn.className = 'artificial-history-travel-btn';
-    travelBtn.addEventListener('click', (event) => {
+    addTrackedUIListener(row, travelBtn, 'click', (event) => {
       event.stopPropagation();
       const attemptTravel = (skipCurrentWorldWarnings) => {
         if (!skipCurrentWorldWarnings && handleCurrentWorldTravelWarnings(() => attemptTravel(true))) {
@@ -313,6 +315,7 @@ function syncHistoryActionButtons(row, entry) {
   if (cells.travelBtn) {
     cells.travelBtn.textContent = getArtificialText('history.travel', 'Travel');
     cells.travelBtn.hidden = !entry.canTravel;
+    cells.travelBtn.disabled = spaceManager.isRandomTravelLocked();
   }
 }
 
@@ -373,7 +376,7 @@ function buildHistoryRow(entry) {
   const statusLabel = statusLabelMap[statusKey] || (statusKey ? statusKey.charAt(0).toUpperCase() + statusKey.slice(1) : '');
   status.textContent = statusLabel;
   status.className = `artificial-history-status artificial-history-${statusKey}`;
-  editBtn.addEventListener('click', (event) => {
+  addTrackedUIListener(row, editBtn, 'click', (event) => {
     event.stopPropagation();
     if (name.dataset.editing === 'true') return;
     name.dataset.editing = 'true';
@@ -1395,11 +1398,21 @@ function ensureArtificialLayout() {
   reserveCheckbox.type = 'checkbox';
   reserveCheckbox.id = 'artificial-ignore-strategic-reserve';
   reserveRow.append(reserveLabel, reserveCheckbox);
+  const keepPrepayRow = document.createElement('div');
+  keepPrepayRow.classList.add('space-storage-settings-row');
+  const keepPrepayLabel = document.createElement('label');
+  keepPrepayLabel.classList.add('space-storage-settings-label');
+  keepPrepayLabel.htmlFor = 'artificial-keep-auto-prepay-on-travel';
+  keepPrepayLabel.textContent = getArtificialText('costs.keepAutoPrepayOnTravel', 'Keep auto prepay on on travel');
+  const keepPrepayCheckbox = document.createElement('input');
+  keepPrepayCheckbox.type = 'checkbox';
+  keepPrepayCheckbox.id = 'artificial-keep-auto-prepay-on-travel';
+  keepPrepayRow.append(keepPrepayLabel, keepPrepayCheckbox);
   const advancedSettingsConfirm = document.createElement('button');
   advancedSettingsConfirm.type = 'button';
   advancedSettingsConfirm.classList.add('space-storage-settings-confirm');
   advancedSettingsConfirm.textContent = getArtificialText('costs.confirm', 'Confirm');
-  advancedSettingsWindow.append(advancedSettingsHeader, reserveRow, advancedSettingsConfirm);
+  advancedSettingsWindow.append(advancedSettingsHeader, reserveRow, keepPrepayRow, advancedSettingsConfirm);
   advancedSettingsOverlay.appendChild(advancedSettingsWindow);
   document.body.appendChild(advancedSettingsOverlay);
   artificialUICache.advancedSettingsOverlay = advancedSettingsOverlay;
@@ -1407,16 +1420,28 @@ function ensureArtificialLayout() {
 
   const automationRow = document.createElement('div');
   automationRow.className = 'artificial-automation-options';
+  const autoStartControl = document.createElement('div');
+  autoStartControl.className = 'artificial-priority artificial-automation-option';
   const autoStartLabel = document.createElement('label');
-  autoStartLabel.className = 'artificial-priority artificial-automation-option';
+  autoStartLabel.className = 'artificial-inline-checkbox';
   const autoStartCheckbox = document.createElement('input');
   autoStartCheckbox.type = 'checkbox';
   artificialUICache.autoStart = autoStartCheckbox;
   autoStartLabel.appendChild(autoStartCheckbox);
   const autoStartText = document.createElement('span');
-  autoStartText.textContent = getArtificialText('costs.autoStart', 'Auto Start');
+  autoStartText.textContent = getArtificialText('common.auto');
+  artificialUICache.autoStartText = autoStartText;
   autoStartLabel.appendChild(autoStartText);
-  automationRow.appendChild(autoStartLabel);
+  const autoStartMode = document.createElement('select');
+  autoStartMode.className = 'artificial-select';
+  autoStartMode.setAttribute('aria-label', getArtificialText('costs.autoMode'));
+  autoStartMode.append(
+    buildOption('start', getArtificialText('costs.start')),
+    buildOption('prepay', getArtificialText('actions.prepay'))
+  );
+  artificialUICache.autoStartMode = autoStartMode;
+  autoStartControl.append(autoStartLabel, autoStartMode);
+  automationRow.appendChild(autoStartControl);
 
   const autoStoreLabel = document.createElement('label');
   autoStoreLabel.className = 'artificial-priority artificial-automation-option';
@@ -2009,6 +2034,7 @@ function ensureArtificialLayout() {
   advancedSettingsButton.addEventListener('click', () => {
     if (artificialManager) {
       reserveCheckbox.checked = artificialManager.getIgnoreStrategicReserve();
+      keepPrepayCheckbox.checked = artificialManager.keepAutoPrepayOnTravel;
     }
     advancedSettingsOverlay.classList.add('is-visible');
   });
@@ -2026,10 +2052,18 @@ function ensureArtificialLayout() {
     }
     updateArtificialUI();
   });
+  keepPrepayCheckbox.addEventListener('change', () => {
+    artificialManager.keepAutoPrepayOnTravel = keepPrepayCheckbox.checked;
+  });
   autoStartCheckbox.addEventListener('change', () => {
     if (artificialManager) {
       artificialManager.setAutoStart(autoStartCheckbox.checked);
     }
+    updateArtificialUI();
+  });
+  autoStartMode.addEventListener('change', () => {
+    artificialManager.autoStartMode = autoStartMode.value;
+    artificialManager.runAutomation();
     updateArtificialUI();
   });
   autoStoreCheckbox.addEventListener('change', () => {
@@ -2305,6 +2339,7 @@ function renderArtificialHistory(force = false) {
   const slice = entries.slice(start, start + pageSize);
   const sig = JSON.stringify({
     page: artificialHistoryPage,
+    travelLocked: spaceManager.isRandomTravelLocked(),
     total: entries.length,
     scientificNotationThreshold: gameSettings.scientificNotationThreshold ?? 1e30,
     items: slice.map((entry) => [
@@ -2323,40 +2358,32 @@ function renderArtificialHistory(force = false) {
 
   const list = artificialUICache.historyList;
   list._historyRows ||= new Map();
-  runWithTrackedUIListeners(artificialUICache.historyList, () => {
-    let header = list._historyHeader;
-    if (!header) {
-      header = buildHistoryHeader();
-      list._historyHeader = header;
+  const visibleIds = new Set(slice.map(entry => entry.id));
+  list._historyRows.forEach((row, id) => {
+    if (!visibleIds.has(id)) {
+      cleanupTrackedUIListeners(row);
+      row.remove();
+      list._historyRows.delete(id);
+    }
+  });
+  if (!list._historyHeader) {
+    list._historyHeader = buildHistoryHeader();
+  } else {
+    updateHistoryHeader(list._historyHeader);
+  }
+  if (list.firstElementChild !== list._historyHeader) list.prepend(list._historyHeader);
+  slice.forEach((entry, index) => {
+    let row = list._historyRows.get(entry.id);
+    if (!row) {
+      row = buildHistoryRow(entry);
+      list._historyRows.set(entry.id, row);
     } else {
-      updateHistoryHeader(header);
+      updateHistoryRow(row, entry);
     }
-    if (list.children[0] !== header) {
-      list.insertBefore(header, list.children[0] || null);
+    const next = list.children[index + 1];
+    if (next !== row) {
+      list.insertBefore(row, next || null);
     }
-    const usedRows = new Set();
-    slice.forEach((entry, index) => {
-      let row = list._historyRows.get(entry.id);
-      if (!row) {
-        row = buildHistoryRow(entry);
-        list._historyRows.set(entry.id, row);
-      } else {
-        updateHistoryRow(row, entry);
-      }
-      const desiredIndex = index + 1;
-      if (list.children[desiredIndex] !== row) {
-        list.insertBefore(row, list.children[desiredIndex] || null);
-      }
-      if (row.style.display) {
-        row.style.display = '';
-      }
-      usedRows.add(row);
-    });
-    list._historyRows.forEach((row) => {
-      if (!usedRows.has(row) && row.style.display !== 'none') {
-        row.style.display = 'none';
-      }
-    });
   });
   const pageText = `${entries.length ? artificialHistoryPage + 1 : 0}/${Math.max(maxPage + 1, 1)}`;
   if (artificialUICache.historyPage.textContent !== pageText) {
@@ -2435,7 +2462,7 @@ function renderProgress(project, prepayState) {
       artificialUICache.stopBtnTooltipContent,
       getArtificialText('actions.discardWorldTitle', 'Discard this completed world')
     );
-    artificialUICache.travelBtn.disabled = false;
+    artificialUICache.travelBtn.disabled = spaceManager.isRandomTravelLocked();
     if (artificialUICache.storeBtn) {
       const canStore = artificialManager.canStoreConstructedWorld();
       artificialUICache.storeBtn.disabled = !canStore;
@@ -2482,7 +2509,7 @@ function renderSupermassiveShellworld(manager) {
     artificialUICache.supermassiveStatus.textContent = statusLabels[entry.status] || entry.status || '';
   }
   if (artificialUICache.supermassiveTravelBtn) {
-    artificialUICache.supermassiveTravelBtn.disabled = !entry.canTravel;
+    artificialUICache.supermassiveTravelBtn.disabled = !entry.canTravel || spaceManager.isRandomTravelLocked();
     artificialUICache.supermassiveTravelBtn.textContent = entry.current
       ? getArtificialText('supermassive.current', 'Current')
       : getArtificialText('supermassive.travel', 'Travel');
@@ -3272,6 +3299,22 @@ function updateArtificialUI(options = {}) {
   }
   if (artificialUICache.autoStart) {
     artificialUICache.autoStart.checked = manager.getAutoStart();
+  }
+  const autoStartText = getArtificialText('common.auto');
+  if (artificialUICache.autoStartText.textContent !== autoStartText) {
+    artificialUICache.autoStartText.textContent = autoStartText;
+  }
+  const autoStartMode = artificialUICache.autoStartMode;
+  const autoModeLabel = getArtificialText('costs.autoMode');
+  if (autoStartMode.getAttribute('aria-label') !== autoModeLabel) {
+    autoStartMode.setAttribute('aria-label', autoModeLabel);
+  }
+  syncSelectOptions(autoStartMode, [
+    { value: 'start', label: getArtificialText('costs.start') },
+    { value: 'prepay', label: getArtificialText('actions.prepay') }
+  ]);
+  if (document.activeElement !== autoStartMode && autoStartMode.value !== manager.autoStartMode) {
+    autoStartMode.value = manager.autoStartMode;
   }
   if (artificialUICache.autoStore) {
     artificialUICache.autoStore.checked = manager.getAutoStore();

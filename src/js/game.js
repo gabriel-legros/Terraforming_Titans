@@ -202,8 +202,7 @@ function initializeDefaultGlobals(){
   skillManager = new SkillManager(skillParameters);
 
   //Initialize funding
-  const fundingRate = currentPlanetParameters.fundingRate || 0;
-  fundingModule = new FundingModule(resources, fundingRate);
+  fundingModule = new FundingModule(resources, defaultPlanetParameters.fundingRate);
 
   //initialize population module
   populationModule = new PopulationModule(resources, currentPlanetParameters.populationParameters);
@@ -554,8 +553,7 @@ function initializeGameState(options = {}) {
     restoreConstructionOfficeSettings(travelState.constructionOffice, resetLevel);
   }
 
-  const fundingRate = currentPlanetParameters.fundingRate || 0;
-  fundingModule = new FundingModule(resources, fundingRate);
+  fundingModule = new FundingModule(resources, defaultPlanetParameters.fundingRate);
   populationModule = new PopulationModule(resources, currentPlanetParameters.populationParameters);
 
   lifeDesigner = new LifeDesigner();
@@ -906,6 +904,7 @@ function updateRender(force = false, options = {}) {
   if (typeof updateProjectAlert === 'function') updateProjectAlert();
   if (typeof updateResearchAlert === 'function') updateResearchAlert();
   if (typeof updateHopeAlert === 'function') updateHopeAlert();
+  updateSpaceDagonWarning();
   updateSidebarAutomationToggleVisibility();
   updateAutomationUI();
   updateAutoTravelLoadingPopupVisibility();

@@ -428,7 +428,9 @@ class ArtificialManager extends EffectableEntity {
         this.allowSpaceStoragePayments = true;
         this.prioritizeSpaceStorage = true;
         this.ignoreStrategicReserve = false;
+        this.keepAutoPrepayOnTravel = false;
         this.autoStart = false;
+        this.autoStartMode = 'start';
         this.autoStore = false;
         this.autoStoreWithMaxStockpile = true;
         this.nextId = 1;
@@ -1256,6 +1258,11 @@ class ArtificialManager extends EffectableEntity {
         return this.autoStart;
     }
 
+    clearAutoPrepayOnTravel() {
+        if (this.autoStartMode !== 'prepay' || this.keepAutoPrepayOnTravel) return;
+        this.clearAutoStart();
+    }
+
     setAutoStore(value) {
         this.autoStore = !!value;
         this.runAutomation();
@@ -1274,13 +1281,14 @@ class ArtificialManager extends EffectableEntity {
         return this.autoStoreWithMaxStockpile;
     }
 
-    startDraftConstruction() {
+    startDraftConstruction(prepay = false) {
         if (!this.enabled || this.activeProject) return false;
         const selection = this.getDraftSelection();
         const namePrefix = String(selection.name || '').trim() || this.getDefaultWorldNamePrefix(selection.type);
         const nameNumber = this.normalizeWorldNumber(selection.number);
         if (selection.type === 'shell') {
             return this.startShellConstruction({
+                prepay,
                 radiusEarth: selection.radiusEarth,
                 core: selection.core,
                 starContext: selection.starContext,
@@ -1292,6 +1300,7 @@ class ArtificialManager extends EffectableEntity {
         }
         if (selection.type === 'ring') {
             return this.startRingConstruction({
+                prepay,
                 starCore: selection.ringStarCore,
                 orbitRadiusAU: selection.orbitRadiusAU,
                 widthKm: selection.widthKm,
@@ -1304,6 +1313,7 @@ class ArtificialManager extends EffectableEntity {
         }
         if (selection.type === 'disk') {
             return this.startDiskConstruction({
+                prepay,
                 starCore: selection.diskStarCore,
                 diskInnerRadiusAU: selection.diskInnerRadiusAU,
                 diskRadiusAU: selection.diskRadiusAU,
@@ -1323,7 +1333,7 @@ class ArtificialManager extends EffectableEntity {
             this.storeConstructedWorld();
         }
         if (this.autoStart && !this.activeProject) {
-            this.startDraftConstruction();
+            this.startDraftConstruction(this.autoStartMode === 'prepay');
         }
     }
 
@@ -1598,6 +1608,7 @@ class ArtificialManager extends EffectableEntity {
         core,
         starContext
       };
+      if (options?.prepay) this.applyPrepay(selection, cost);
       const prepayState = this.getPrepayState(selection, cost);
       const remainingCost = this.getRemainingCost(cost, prepayState.paid);
       if (!this.canCoverCost(remainingCost)) {
@@ -1697,6 +1708,7 @@ class ArtificialManager extends EffectableEntity {
         targetFluxWm2: options?.targetFluxWm2 || RINGWORLD_TARGET_FLUX_WM2,
         starCore
       };
+      if (options?.prepay) this.applyPrepay(selection, cost);
       const prepayState = this.getPrepayState(selection, cost);
       const remainingCost = this.getRemainingCost(cost, prepayState.paid);
       if (!this.canCoverCost(remainingCost)) return false;
@@ -1796,6 +1808,7 @@ class ArtificialManager extends EffectableEntity {
         diskRadiusAU,
         diskStarCore: starCore
       };
+      if (options?.prepay) this.applyPrepay(selection, cost);
       const prepayState = this.getPrepayState(selection, cost);
       const remainingCost = this.getRemainingCost(cost, prepayState.paid);
       if (!this.canCoverCost(remainingCost)) return false;
@@ -2409,6 +2422,7 @@ class ArtificialManager extends EffectableEntity {
     }
 
     travelToConstructedWorld() {
+        if (spaceManager.isRandomTravelLocked()) return false;
         if (!this.activeProject || this.activeProject.status !== 'completed') return false;
         const override = this.buildOverride(this.activeProject);
         this.activeProject.override = override;
@@ -2435,6 +2449,7 @@ class ArtificialManager extends EffectableEntity {
     }
 
     travelToStoredWorld(key) {
+        if (spaceManager.isRandomTravelLocked()) return false;
         const seed = String(key);
         if (!spaceManager || !spaceManager.artificialWorldStatuses) return false;
         const status = spaceManager.artificialWorldStatuses[seed];
@@ -2651,7 +2666,9 @@ class ArtificialManager extends EffectableEntity {
             allowSpaceStoragePayments: this.allowSpaceStoragePayments,
             prioritizeSpaceStorage: this.prioritizeSpaceStorage,
             ignoreStrategicReserve: this.ignoreStrategicReserve,
+            keepAutoPrepayOnTravel: this.keepAutoPrepayOnTravel,
             autoStart: this.autoStart,
+            autoStartMode: this.autoStartMode,
             autoStore: this.autoStore,
             autoStoreWithMaxStockpile: this.autoStoreWithMaxStockpile,
             fleetCapacityWorldCap: this.fleetCapacityWorldCap,
@@ -2678,7 +2695,9 @@ class ArtificialManager extends EffectableEntity {
             : state.prioritizeSpaceStorage !== false;
         this.prioritizeSpaceStorage = state.prioritizeSpaceStorage !== false;
         this.ignoreStrategicReserve = state.ignoreStrategicReserve === true;
+        this.keepAutoPrepayOnTravel = state.keepAutoPrepayOnTravel === true;
         this.autoStart = state.autoStart === true;
+        this.autoStartMode = state.autoStartMode === 'prepay' ? 'prepay' : 'start';
         this.autoStore = state.autoStore === true;
         this.autoStoreWithMaxStockpile = state.autoStoreWithMaxStockpile !== false;
         if (Array.isArray(state.unlockedTypes)) {

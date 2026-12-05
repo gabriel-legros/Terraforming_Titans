@@ -305,7 +305,8 @@ const buildingsParameters = {
     category: 'production',
     description: '',
     cost: { colony: { metal: 500, glass : 200, components: 100, electronics: 50} },
-    consumption: { colony: { energy: 100_000_000, metal: 0.4, electronics: 0.1} },
+    // 0.1 androids/s at 0.1 t each: 0.04 t metal, 0.04 t components and 0.02 t electronics per android.
+    consumption: { colony: { energy: 100_000_000, metal: 0.004, components: 0.004, electronics: 0.002} },
     realisticEnergyConsumption: 10_000,
     production: { colony: { androids: 0.1 } },
     storage: {},
@@ -1304,7 +1305,7 @@ const buildingsParameters = {
     // 100 ha hemispherical Mars pressure dome: frame, glazing, equipment and controls.
     cost: {colony: {metal: 1_000_000, glass: 250_000, components: 100_000, electronics: 1_000}},
     consumption: {colony: {energy: { amount: 50_000_000_000, ignoreProductivity: true }, water: 500}, atmospheric : {carbonDioxide : 1220}},
-    realisticEnergyConsumption: 250_000_000,
+    realisticEnergyConsumption: 500_000_000,
     production: {atmospheric: {oxygen : 886.94}, surface: {biomass : 833.06}},
     storage: {},
     factoryHeatCoefficient: 0.8,

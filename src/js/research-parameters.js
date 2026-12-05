@@ -1773,7 +1773,7 @@ const researchParameters = {
         id: 'hyperion_lantern',
         name: '',
         description: '',
-        cost: { advancedResearch: 10000 },
+        cost: { advancedResearch: 5000 },
         prerequisites: [],
         effects: [
           {
@@ -1789,7 +1789,7 @@ const researchParameters = {
         id: 'hydrocarbon_research',
         name: '',
         description: '',
-        cost: { advancedResearch: 1000 },
+        cost: { advancedResearch: 500 },
         prerequisites: [],
         effects: [
           {
@@ -2756,6 +2756,17 @@ const researchParameters = {
             targetId: 'nuclearAlchemyFurnace',
             type: 'enable'
           }
+        ]
+      },
+      {
+        id: 'nanoalchemy',
+        name: '',
+        description: '',
+        cost: { advancedResearch: 50_000_000_000_000_000 },
+        prerequisites: ['nuclear_alchemy', 'nanotechnology_stage_4'],
+        effects: [
+          { target: 'nanotechManager', type: 'booleanFlag', flagId: 'nanoalchemy', value: true },
+          { target: 'project', targetId: 'nanoworld', type: 'booleanFlag', flagId: 'nanoalchemy', value: true }
         ]
       },
       {

@@ -1155,7 +1155,7 @@ function initializeMirrorOversightUI(container) {
   };
   setLifeOptimalButton.addEventListener('click', () => {
     const requirements = getActiveLifeDesignRequirements();
-    const optimalK = requirements.optimalGrowthTemperatureBaseK + lifeDesigner.currentDesign.optimalGrowthTemperature.value;
+    const optimalK = requirements.optimalGrowthTemperatureBaseK + lifeDesigner.currentDesign.optimalGrowthTemperature.getEffectiveValue();
     const displayValue = gameSettings.useCelsius ? optimalK - 273.15 : optimalK;
     const formattedValue = displayValue.toFixed(2);
     mirrorOversightSettings.targets.tropical = optimalK;
@@ -1490,6 +1490,9 @@ function rebuildMirrorOversightCache() {
   zoneKeys.forEach(zone => {
     advancedZoneLabels[zone] = container.querySelector(`label[for="adv-target-${zone}"]`);
   });
+  const advancedPrioritySelects = [...zoneKeys, 'focus'].map(zone => [
+    zone, container.querySelector(`#adv-priority-${zone}`)
+  ]);
   const fluxZoneRows = {};
   Array.from(container.querySelectorAll('#mirror-flux-table tbody tr[data-zone]'))
     .forEach(row => { fluxZoneRows[row.dataset.zone] = row; });
@@ -1518,6 +1521,7 @@ function rebuildMirrorOversightCache() {
     sliderZoneElements,
     advancedZoneLabels,
     advancedZoneRows,
+    advancedPrioritySelects,
     gridZoneLabels: Array.from(document.querySelectorAll('#assignment-grid .grid-zone-label[data-zone]')),
     sliderReverseBoxes: Array.from(document.querySelectorAll('#mirror-oversight-sliders .slider-reversal-checkbox')),
     sliderReverseLabels: Array.from(document.querySelectorAll('#mirror-oversight-sliders .slider-reverse-label')),
@@ -1638,14 +1642,18 @@ function updateMirrorOversightUI() {
     mirrorOversightCache.allowHeatCheckbox.checked = mirrorOversightSettings.allowAvailableToHeat !== false;
   }
   const advControls = document.getElementById('advanced-oversight-controls');
+  for (const [zone, select] of C.advancedPrioritySelects) {
+    if (select && document.activeElement !== select) {
+      const value = String(mirrorOversightSettings.priority[zone] || 1);
+      if (select.value !== value) select.value = value;
+    }
+  }
   // Show zone targets using temperature units or W/m^2 and hide the water row without focusing
   ['tropical','temperate','polar'].forEach(k => {
     const input = document.getElementById(`adv-target-${k}`);
     if (input && mirrorOversightSettings.targets && document.activeElement !== input) {
       input.value = getMirrorOversightTargetDisplayValue(mirrorOversightSettings, k).toFixed(2);
     }
-    const sel = document.getElementById(`adv-priority-${k}`);
-    if (sel && document.activeElement !== sel) sel.value = String(mirrorOversightSettings.priority[k] || 1);
     const timing = document.getElementById(`adv-timing-${k}`);
     if (timing && document.activeElement !== timing) timing.value = normalizeMirrorOversightMode(mirrorOversightSettings.tempMode?.[k]);
   });

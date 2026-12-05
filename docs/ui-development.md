@@ -2,6 +2,8 @@
 
 The game refreshes dense UI panels during rendering, travel, load, automation, and tooltip interactions. Preserve DOM identity in recurring paths to avoid layout work, flicker, focus loss, scroll jumps, stale listeners, and noisy mutation-observer results.
 
+Each Space subtab owns its vertical scrolling container. The shared Space wrapper only constrains layout; hiding a subtab preserves its native scroll position independently of the others. The Dagon reveal resets only Galaxy's position once.
+
 ## Simulation and Rendering Boundary
 
 - `updateLogic`, `produceResources`, manager `update(...)` methods, production code, automation, and state rebuilds mutate game state only.
@@ -49,6 +51,7 @@ Project cards survive travel and `projectsUI.js` rebinds new project instances t
 - Parse string-backed numbers with `parseFlexibleNumber(value)` and wire them with `wireStringNumberInput(input, { parseValue, formatValue, onValue })`.
 - Store parsed values in `input.dataset.<key>` when dependent UI needs them.
 - `-` and `+` change the target by the current step; `/10` and `x10` change the step itself. Clamp and store the step per item, then refresh its label.
+- Galaxy fleet assignment steps are shared across sectors, with separate attack and defense selections owned by their managers. Read them directly rather than caching per sector. The existing `operationSteps` and `defenseSteps` save arrays retain one entry; legacy arrays use their last valid entry.
 - Create toggles with `createToggleButton({ onLabel, offLabel, isOn })` and refresh them with `setToggleButtonState(toggle, enabled)`.
 
 ## Tooltips

@@ -1,7 +1,6 @@
 const GalaxyOperationUI = (() => {
     const OPERATION_ARROW_LINE_WIDTH = 4;
     const operationsAllocations = new Map();
-    const operationsStepSizes = new Map();
     const operationsAutoStates = new Map();
     let cachedAutoLaunchThreshold = DEFAULT_OPERATION_AUTO_THRESHOLD;
     let context = { manager: null, cache: null };
@@ -154,49 +153,8 @@ const GalaxyOperationUI = (() => {
         return available > 0 ? available : 0;
     }
 
-    function getStoredStep(key) {
-        if (!key) {
-            return 1;
-        }
-        if (operationsStepSizes.has(key)) {
-            const cached = operationsStepSizes.get(key);
-            if (Number.isFinite(cached) && cached > 0) {
-                return cached;
-            }
-        }
-        const manager = getManager();
-        if (manager?.getOperationStep) {
-            const fetched = manager.getOperationStep(key);
-            const sanitized = Number.isFinite(fetched) && fetched > 0 ? Math.max(1, Math.floor(fetched)) : 1;
-            operationsStepSizes.set(key, sanitized);
-            return sanitized;
-        }
-        return 1;
-    }
-
-    function setStoredStep(key, value) {
-        if (!key) {
-            return;
-        }
-        const numeric = Number(value);
-        const manager = getManager();
-        if (!Number.isFinite(numeric) || numeric <= 0) {
-            operationsStepSizes.delete(key);
-            if (manager?.setOperationStep) {
-                manager.setOperationStep({ sectorKey: key, value: 1 });
-            }
-            return;
-        }
-        const sanitized = Math.max(1, Math.floor(numeric));
-        operationsStepSizes.set(key, sanitized);
-        if (manager?.setOperationStep) {
-            manager.setOperationStep({ sectorKey: key, value: sanitized });
-        }
-    }
-
     function syncCacheFromManager(managerOverride) {
         operationsAllocations.clear();
-        operationsStepSizes.clear();
         operationsAutoStates.clear();
         cachedAutoLaunchThreshold = DEFAULT_OPERATION_AUTO_THRESHOLD;
         const manager = managerOverride || getManager();
@@ -417,7 +375,7 @@ const GalaxyOperationUI = (() => {
             : 'uhf');
         const availablePower = resolveOperationsAvailablePower(manager, faction);
         let current = getStoredAllocation(key);
-        let step = getStoredStep(key);
+        let step = manager.getOperationStep(key);
         let shouldUpdateAllocation = true;
         switch (action) {
         case 'zero':
@@ -439,12 +397,12 @@ const GalaxyOperationUI = (() => {
             } else {
                 step = 1;
             }
-            setStoredStep(key, step);
+            manager.setOperationStep({ sectorKey: key, value: step });
             shouldUpdateAllocation = false;
             break;
         case 'multiply':
             step *= 10;
-            setStoredStep(key, step);
+            manager.setOperationStep({ sectorKey: key, value: step });
             shouldUpdateAllocation = false;
             break;
         default:
@@ -1088,7 +1046,7 @@ const GalaxyOperationUI = (() => {
         const selectedKey = selection.key;
         const defaultFactionId = UHF_FACTION_ID || 'uhf';
         const selectedTargetFactionId = manager?.getOperationTargetFaction?.(selectedKey, defaultFactionId) || null;
-        const stepSize = getStoredStep(selectedKey);
+        const stepSize = manager.getOperationStep(selectedKey);
         const defaultDurationMs = getDefaultOperationDurationMs(manager, selectedKey, defaultFactionId, selectedTargetFactionId);
 
         updateOperationsStepDisplay(stepSize, formatNumber);
@@ -1152,7 +1110,8 @@ const GalaxyOperationUI = (() => {
             ? manager.hasNeighboringStronghold(uhfFactionId, selection.q, selection.r)
             : false;
         const hasPresence = Number(sector.getControlValue ? sector.getControlValue(uhfFactionId) : 0) > 0;
-        const canLaunchOnSelection = !sectorFullyControlled && (hasStronghold || hasPresence);
+        const dagonBlocked = manager.galacticInvasionManager?.dagon.blocksOffensiveOperation(selection.key);
+        const canLaunchOnSelection = !dagonBlocked && !sectorFullyControlled && (hasStronghold || hasPresence);
 
         const sectorPower = manager.getSectorDefensePower
             ? manager.getSectorDefensePower(selection.key, uhfFactionId, targetFactionId)
@@ -1239,7 +1198,7 @@ const GalaxyOperationUI = (() => {
         const hasAntimatter = !!antimatterResource && antimatterValue >= antimatterCost;
         const insufficientAntimatter = !sectorFullyControlled && hasAssignment && !hasAntimatter;
         const hasChance = successChance > 0;
-        let launchBlocked = sectorFullyControlled || !hasFleetPower || !hasAssignment || !hasAntimatter || !hasChance;
+        let launchBlocked = dagonBlocked || sectorFullyControlled || !hasFleetPower || !hasAssignment || !hasAntimatter || !hasChance;
         let statusMessage = '';
 
         if (operationRunning) {
@@ -1317,6 +1276,7 @@ const GalaxyOperationUI = (() => {
                 statusMessage = getOperationsText('autoLaunchRequires', { value: formatNumber(requiredAutoPower, false, 2) }, `Auto launch requires ${formatNumber(requiredAutoPower, false, 2)} power.`);
             }
         }
+        if (dagonBlocked) statusMessage = t('ui.space.invasion.dagon.offensiveBlocked');
         syncTextContent(operationsStatusMessage, statusMessage);
         syncClassState(operationsLaunchButton, 'is-insufficient-antimatter', insufficientAntimatter && !operationRunning);
         syncClassState(operationsCostValue, 'is-insufficient-antimatter', insufficientAntimatter);
@@ -1358,15 +1318,11 @@ const GalaxyOperationUI = (() => {
 
         const arrowCache = cache.operationArrows;
         const activeArrowKeys = new Set();
-        const doc = cache.mapOperationsLayer.ownerDocument || globalThis.document;
+        const localOperationBorders = new Map();
+        const doc = cache.mapOperationsLayer.ownerDocument;
         const hexLookup = cache.hexLookup;
-        if (!doc || !operations) {
-            arrowCache.forEach((arrow) => arrow.remove());
-            arrowCache.clear();
-            return;
-        }
 
-        operations.forEach((operation) => {
+        operations?.forEach((operation) => {
             if (!operation || operation.status !== 'running') {
                 return;
             }
@@ -1379,6 +1335,11 @@ const GalaxyOperationUI = (() => {
             const originKey = `${origin.q},${origin.r}`;
             const originHex = hexLookup?.get?.(originKey);
             if (!targetHex || !originHex) {
+                return;
+            }
+            const factionColor = manager.getFaction(operation.factionId || UHF_FACTION_ID).color;
+            if (originKey === sectorKey) {
+                localOperationBorders.set(targetHex, factionColor);
                 return;
             }
             const startX = Number(originHex.galaxyCenterX);
@@ -1410,12 +1371,6 @@ const GalaxyOperationUI = (() => {
                 return;
             }
 
-            const factionId = typeof operation.factionId === 'string' && operation.factionId
-                ? operation.factionId
-                : null;
-            const factionColor = factionId
-                ? manager.getFaction?.(factionId)?.color
-                : null;
             const angleDeg = Math.atan2(adjustedDeltaY, adjustedDeltaX) * (180 / Math.PI);
             const arrowKey = `${sectorKey}|${operation.factionId || 'uhf'}`;
             activeArrowKeys.add(arrowKey);
@@ -1451,6 +1406,19 @@ const GalaxyOperationUI = (() => {
             arrow.remove();
             arrowCache.delete(arrowKey);
         });
+        cache.localOperationBorders.forEach((color, hex) => {
+            if (!localOperationBorders.has(hex)) {
+                hex.classList.remove('is-local-operation');
+                hex.style.removeProperty('--galaxy-local-operation-color');
+            }
+        });
+        localOperationBorders.forEach((color, hex) => {
+            if (cache.localOperationBorders.get(hex) !== color) {
+                hex.style.setProperty('--galaxy-local-operation-color', color);
+                hex.classList.add('is-local-operation');
+            }
+        });
+        cache.localOperationBorders = localOperationBorders;
     }
 
     function applyExternalAllocation(key, value) {

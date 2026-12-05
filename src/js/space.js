@@ -344,6 +344,7 @@ class SpaceManager extends EffectableEntity {
     }
 
     isRandomTravelLocked() {
+        if (galaxyInvasionManager.dagon.active) return true;
         if (this.currentRandomSeed !== null) return false;
         if (this.currentArtificialKey !== null) return false;
         return !this.planetStatuses[this.currentPlanetKey]?.rwgLock;
@@ -3132,6 +3133,7 @@ class SpaceManager extends EffectableEntity {
         }
         this._ensureGalacticPopulationTotals();
         initializeGameState({ resetLevel: GAME_RESET_LEVEL.PLANET });
+        artificialManager.clearAutoPrepayOnTravel();
         restoreCurrentSmbhShellworldSnapshot(this);
         if (followersManager && followersManager.syncGalacticBelievers) {
             followersManager.syncGalacticBelievers();
@@ -3142,6 +3144,7 @@ class SpaceManager extends EffectableEntity {
     }
 
     travelToStoryPlanet(targetKey) {
+        if (galaxyInvasionManager.dagon.active) return false;
         if (!targetKey) {
             console.warn('SpaceManager: No planet key provided for travel.');
             return false;

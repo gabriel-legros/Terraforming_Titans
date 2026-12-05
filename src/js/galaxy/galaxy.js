@@ -17,6 +17,7 @@ class GalaxyManager extends EffectableEntity {
     constructor() {
         super({ description: 'Manages the galactic view.', resetAt: GAME_RESET_LEVEL.NEW_GAME });
         this.enabled = false;
+        this.showFleetInSidebar = false;
         this.initialized = false;
         this.radius = GALAXY_RADIUS;
         this.factions = new Map();
@@ -31,6 +32,7 @@ class GalaxyManager extends EffectableEntity {
             sector: true,
             operations: true,
             defense: true,
+            abilities: false,
             incoming: false
         };
         this.fleetUpgradePurchases = {};
@@ -74,6 +76,16 @@ class GalaxyManager extends EffectableEntity {
     markUIDirty(options = {}) {
         this.uiDirty = true;
         this.forceUIRefresh = this.forceUIRefresh || options.force === true;
+    }
+
+    syncFleetResources() {
+        const faction = this.getFaction(UHF_FACTION_ID);
+        const resource = resources.special.fleetPower;
+        resource.value = faction.fleetPower;
+        resource.baseCap = faction.fleetCapacity;
+        resource.cap = faction.fleetCapacity;
+        resource.unlocked = isManagerEffectivelyEnabled(this, 'galaxyManager');
+        resource.showInSidebar = this.showFleetInSidebar;
     }
 
     initialize() {
@@ -163,6 +175,7 @@ class GalaxyManager extends EffectableEntity {
             operations: operationState.operations,
             fleetUpgrades: this.#serializeFleetUpgrades(),
             successfulOperations: this.successfulOperations,
+            showFleetInSidebar: this.showFleetInSidebar,
             hasEverControlledWholeGalaxyFlag: this.hasEverControlledWholeGalaxy(),
             operationSteps: operationState.operationSteps,
             operationAutoSectors: operationState.operationAutoSectors,
@@ -178,6 +191,7 @@ class GalaxyManager extends EffectableEntity {
             sector: this.popupVisibility.sector !== false,
             operations: this.popupVisibility.operations !== false,
             defense: this.popupVisibility.defense !== false,
+            abilities: this.popupVisibility.abilities === true,
             incoming: this.popupVisibility.incoming === true
         };
     }
@@ -187,6 +201,7 @@ class GalaxyManager extends EffectableEntity {
             sector: state.sector !== false,
             operations: state.operations !== false,
             defense: state.defense !== false,
+            abilities: state.abilities === true,
             incoming: state.incoming === true
         };
         return this.getPopupVisibilityState();
@@ -243,6 +258,7 @@ class GalaxyManager extends EffectableEntity {
         });
         this.hasEverControlledWholeGalaxyFlag = state?.hasEverControlledWholeGalaxyFlag === true;
         this.hasSeenWelcomePopup = state?.hasSeenWelcomePopup === true;
+        this.showFleetInSidebar = state?.showFleetInSidebar === true;
         this.setPopupVisibilityState(state?.popupVisibility || {});
         if (state && Number.isFinite(state.successfulOperations)) {
             this.successfulOperations = Math.max(0, state.successfulOperations);
@@ -1025,6 +1041,7 @@ class GalaxyManager extends EffectableEntity {
     }
 
     canPurchaseFleetUpgrade(key) {
+        if (this.galacticInvasionManager.dagon.active) return false;
         const definition = GALAXY_FLEET_UPGRADE_DEFINITIONS[key];
         if (!definition) {
             return false;
@@ -1181,7 +1198,7 @@ class GalaxyManager extends EffectableEntity {
         const ringCache = new Map();
         galaxyFactionParameters.forEach((definition) => {
             const startingSectors = this.#resolveStartingSectors(definition, ringCache);
-            const FactionCtor = definition.id === UHF_FACTION_ID ? GalaxyFaction : GalaxyFactionAI;
+            const FactionCtor = definition.type || (definition.id === UHF_FACTION_ID ? GalaxyFaction : GalaxyFactionAI);
             const faction = new FactionCtor({
                 ...definition,
                 startingSectors
@@ -1273,6 +1290,13 @@ class GalaxyManager extends EffectableEntity {
         const previousControl = { ...sector.control };
         mutator(sector);
         this.#normalizeSectorControl(sector, previousControl);
+    }
+
+    replaceSectorControl(sectorKey, control) {
+        const sector = this.sectors.get(sectorKey);
+        if (!sector) return;
+        this.#applyControlMapToSector(sector, control);
+        this.markUIDirty({ force: true });
     }
 
     #normalizeSectorControl(sector, previousControlSnapshot) {
@@ -1532,6 +1556,7 @@ class GalaxyManager extends EffectableEntity {
     }
 
     #isSectorTargetingRestricted(sector) {
+        if (this.galacticInvasionManager?.dagon.protection[sector.key] > 0) return true;
         if (!sector || sector.key !== R507_PROTECTED_KEY) {
             return false;
         }

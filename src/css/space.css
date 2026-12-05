@@ -653,7 +653,7 @@
 
 .artificial-automation-options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -1112,6 +1112,15 @@
 .space-galactic-population-sidebar-toggle .ui-toggle__label {
   min-width: 0;
   white-space: nowrap;
+}
+
+#space-story .space-galactic-population-sidebar-toggle .ui-toggle__label {
+  color: var(--space-fg);
+}
+
+#space-story .space-galactic-population-sidebar-toggle:not(.is-on) .ui-toggle__track {
+  background-color: #263750;
+  border-color: #7898bd;
 }
 
 .space-sliders-section {

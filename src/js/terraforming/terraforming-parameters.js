@@ -568,6 +568,30 @@ var terraformingParameters = {
   },
 
   gameplay: {
+    dagon: {
+      startingPower: 900,
+      prometheusStartingPower: 0,
+      powerCapacity: 7200,
+      powerPerSecond: 1,
+      abilityCost: 600,
+      protectionCost: 300,
+      prometheusAbilityCost: 600,
+      instantCaptureCost: 600,
+      abilityDurationMs: 600000,
+      protectionDurationMs: 600000,
+      acceleratedOperationMs: 30000,
+      attackReadinessFraction: 0.5,
+      attackIntervalMs: 20000,
+      maxOngoingAttacks: 12,
+      attackDefenseMultiplier: 3,
+      minimumAttackFraction: 0.01,
+      enemyAbilityCooldownMs: 600000,
+      initialPulseCooldownMs: 300000,
+      pulseDurationMs: 15000,
+      pulseControlGain: 0.1,
+      laserChargeDurationMs: 15000,
+      laserDurationMs: 4000
+    },
     dominionTerraformRewards: {
       ammonia: [{ target: 'terraforming', type: 'specializationPrecisionBonus', value: 0.05 }],
       oommaa: [{ target: 'terraforming', type: 'ecumenopolisLuminosityReduction', value: 1 }],

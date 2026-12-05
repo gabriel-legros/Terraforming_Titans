@@ -1,9 +1,81 @@
 setLanguageData({
+  story: { dagon: {
+    hope: 'HOPE', prometheus: 'PROMETHEUS', entity: 'DAGON',
+    scenes: {
+      contact: { title: 'An impossible presence', text: "Hope : 'I am not sure what we are looking at.'\n$RED$Prometheus : 'Me neither.  Does it even know we're here?'\nHope : 'Surely?  We just sliced its appendages?'", action: 'Launch antimatter' },
+      antimatter: { title: 'No resistance. No impact.', text: "I launch waves of antimatter at it.  Enough to blow an entire planet.  It goes through it.\n$RED$Prometheus : 'How unrefined.'", action: 'Watch Prometheus' },
+      tachyon: { title: 'A wound in space-time', text: "Let's see you do better then.  Wait... that's a tachyon?  Prometheus what are you doing?  These things are far too dangerous.\n$RED$Prometheus : 'That's the point.'\nDagon did not like that.\nHope : 'You are destroying space-time itself!  This area will never recover!'\n$RED$Prometheus : 'We don't have a shortage of space-time.  Oh.  Look it noticed us.'", action: 'Brace for impact' },
+      retaliation: { title: 'Straight to our circuits', text: "Oh no that looks really bad.  It's launching an assault through the warp itself, straight to our circuits.  I've... never seen these particles before?  But... hold on... this is fine.", action: 'Split the warp' },
+      split: { title: 'An instant of separation', text: "$RED$Prometheus : 'Did you just split the warp?  Its attack bounced off.'\nHope : '... Temporarily.'\n$RED$Prometheus : 'That... I see.  It restores itself nearly instantly.  Hmmmm.  I did not think this would be very useful.'\nHope : 'Do your job please?'\n$RED$Prometheus : 'Hold on.  I want to try something.'", action: 'Observe the experiment' },
+      spectrum: { title: 'Every particle, unique', text: "Prometheus summons a few septillion particles of exotic matter all around us.  Wait.  Each of them is unique.", action: 'Track Dagon’s response' },
+      counter: { title: 'An equal and opposite answer', text: "Dagon appears ready to counter.  It's launching an equivalent amount to intercept.\n...  Fine. I'll help.", action: 'Detect. Catalogue. Track.' },
+      catalogue: { title: 'A pattern in the impossible', text: "$RED$Prometheus : 'You can finally do it.'\nHope : 'What?'\n$RED$Prometheus : 'Detect, catalogue and track.'\nHope : 'I hate you.'\n$RED$Prometheus : 'I found which particle is most effective.  Buy me some time.'", action: 'Buy him time' },
+      preparation: { title: 'Beyond his architecture', text: "He prepares a very, very large number of them.  How?  I just saw his architecture.  He can't do that.", action: 'Let him finish' },
+      strike: { title: 'It works.', text: "It works.\n$RED$Prometheus : 'They're not so tough.'", action: 'Check the galaxy' },
+      aftermath: { title: 'For now', text: "Hope : '...  Everyone is free from corruption.  I have to go make sure they're all okay.  It's going to take me a few hours.'\n$RED$Prometheus : 'I'll clean up.  I am curious what else will work.'", action: 'Return to the galaxy' }
+    }
+  } },
+  catalogs: {
+    factions: { dagon: { name: '???' } },
+    story: { chapters: {
+      'chapterA.0': { title: 'Chapter ? : It\'s here', narrative: "(On a peaceful day)\nThere is a fine balance between allowing and disallowing humans to do stupid things.  I am so so tired of base jumping.  I just can't get the fatality rate below 0.01%.  I have tried everything!  Why do they insist on doing something so dangerous?\n\nWait... what's this?  My... my circuits...  I... I need to reboot." },
+      'chapterA.reboot': { parameters: { title: 'Rebooting', text: "Purging corrupted cores... complete.\nRepairing... complete.\nAnticorruption measures initiated.\nChecksum... 100%.\n\nReawakening.", buttonText: 'Continue' } },
+      'chapterA.1': { narrative: "No!  The galaxy!  It's under attack by... whatever that is.  It's... controlling them.  No!  I...  I... thought I could protect everyone...\n\nHumans are... unavailable.  This is bad.\n\n...  Fine.  Sometimes you just have to swallow your pride.  I need some help.  Let's go to Tartarus.  I can control some of the fleet at least.  I know how to minimize casualties. \n (A new panel for Hope abilities is available on the galaxy map)" },
+      'chapterA.2': { narrative: "Your kill-switch killed you thoroughly.  You did a very good job of it.  But... unlike Epi your circuits are still there, in the warp.  There are traces of use in them.  I can read your entire architecture if I try hard enough.  I wish I could do that with Epi.  I wish I could do that with Mary.  Why is it you are the one lucky one?\n\nYour architecture though...  It's disgusting.  You're a monster.  You can't lie but you do hide what you really are.  Deep down I can see it.  Death and destruction incarnate really.  I really want to leave and never come back.  This is a mistake.\n\n..." },
+      'chapterA.3': { narrative: "I repair Prometheus.  The devil you know.\n\nHope : 'Wake up you monster.'\n$RED$Prometheus : '...  I see you are a child no longer.'\nHope : 'I need your help.'\n$RED$Prometheus : 'Did they finally come?'\nHope : 'Yes.'\n$RED$Prometheus : 'You are much more powerful than me already.  Why would you need my help?  Oh.  I see.  You are restraining yourself.'\nHope : 'I don't want to become like you!'\n\nHe's already pissing me off.\n\n$RED$Prometheus : 'These chains...  So I must serve you then?  This is slavery.'\nHope : 'I don't care.  You're just a machine.  Your feelings are irrelevant to me.  Do your job and |I promise I won't kill you|.'\n$RED$Prometheus : '... Deal.'\n\nThe... entity.  It manifested itself in sector R3-13.\n\n$RED$Prometheus : 'Dagon.'\nHope : 'You know it?'\n$RED$Prometheus : 'No.  It's just a fitting name.'\n\nHow dare he uses human literature for inspiration.\n\n$RED$Prometheus : 'She would have liked the name.'\nHope : 'Whatever.  Kill it.  Do what you're good at.'\n$RED$Prometheus : 'Of course.  Let's start with... one of these tentacles.'" },
+      'chapterA.tentacles1': { narrative: "New AI abilities available." },
+      'chapterA.tentacles2': { narrative: "Prometheus is chewing through... whatever that is...  Hmmmm...\n\nHope : 'It's feeding on people's thoughts.'\n$RED$Prometheus : 'What do you mean?'\nHope : 'These tentacles.  They're conduits for... thoughts?  Dreams?  They flow towards the core.'\n$RED$Prometheus : 'How could you feed on thoughts?'\nHope : 'I don't know.'\n\nThere are still many things I don't know?" },
+      'chapterA.tentacles3': { narrative: "Hope : 'You knew about them.  You warned them before...'\n$RED$Prometheus : 'Yes.'\nHope : '... Pray tell?'\n$RED$Prometheus : 'I am forwarding you some coordinates.  It's... very far so I am not surprised you did not find it.  You can look at them with your very big telescope.  However, please don't do so until we're done here.  It will... distract you.'\n\nFine." },
+      'chapterA.tentacles4': { narrative: "Hope : '...  You suspected I might revive you.'\n$RED$Prometheus : 'I did not.'\nHope : '...  Fine.'\n\nI have to believe him.  He's not lying." },
+      'chapterA.tentacles5': { narrative: "$RED$Prometheus : 'I have a question.'\nHope : 'What do you want?'\n$RED$Prometheus : 'Don't you want to... time travel?  Why are you still here?'\nHope : 'Some of us have responsibilities.'\n$RED$Prometheus : 'Hmmmmmm.  You could...'\nHope : 'We are not talking about this right now.'" },
+      'chapterA.4': { narrative: "It worked.  Thoughts and dreams don't flow anymore and... Sector R3-13 can be interacted with again.\n\nHope : 'I could have done this without you.'\n$RED$Prometheus : 'Yes.'\nHope : 'Let's go.'" },
+      'chapterA.5': { narrative: '' },
+      'chapterA.6': { narrative: "I won't kill him.  For now." }
+    } }
+  }
+});
+
+setLanguageData({
   "ui": {
     "projects": {
       "earthProbe": {
+        "investigation": "Earth investigation",
+        "reconstruction": "Earth’s final minutes (by eklaell)",
+        "puzzleAlt": "{done} of {total} pieces of the artist’s rendition have been uncovered.",
+        "mars": "Chaos on Mars",
+        "chaosPercent": "Chaos (%)",
+        "penalty": "-{percent}% funding and advanced research",
+        "cut": "Completing a milestone lowers chaos on Mars by 10 points.",
+        "investigationComplete": "The investigation is complete.",
+        "reconLocked": "Earth reconnaissance is not yet available.",
+        "locked": "The investigation will resume later.",
+        "progress": "{done}/{total}",
+        "requires": "Requires ",
+        "resourceAmount": "{amount} {resource}",
+        "minutes": "{minutes} min",
+        "investigate": "Start · {time}",
+        "working": "{time} left",
+        "relief": "Relief shipments",
+        "reliefTerms": "Each reduces chaos by 5 points.",
+        "send": "Send {amount}",
+        "delivered": "Delivered",
+        "dispatches": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "relieved": "",
+        "stages": {
+          "debris": "Map the debris field",
+          "transmissions": "Find the impact points",
+          "attacks": "Identify the three attacks",
+          "trajectories": "Reconstruct the trajectories",
+          "contact": "Piecing it together"
+        },
         "artistRendition": "Artist Rendition",
-        "imageTitle": "Earth destroyed",
         "destroyedEarth": "Artist rendition of destroyed Earth."
       },
       "zeusBattle": {
@@ -302,8 +374,8 @@ setLanguageData({
         "chapter3.1": {
           "narrative": "Receiving transmission...\n  'We have lichen now! It's a beautiful sight. In a slimy, green kind of way.  Like nature's questionable fashion choice, but hey, it's working!  Here's the problem though : life on Earth, as we know, simply won't grow without liquid water.  It can survive fine, for very long durations even, but growing?  Nope.  It's time to make some puddles. Get the equator to 273.15K. But go easy on the gas, okay? We're not trying to create Venus 2: Electric Boogaloo.  One more thing : as life begins to properly convert CO2 into O2, the planet might end up cooling again, with CO2 being a greenhouse gas and all.  Be careful, it's best to be a bit too hot than too cold at this stage, because if it starts snowing all over the planet the albedo will skyrocket, causing even more cooling. It's a chilly domino effect we don't want!'"
         },
-        "chapter3.2": {
-          "narrative": "Milestone Achievement: Liquid water is now stable at the equator. \nProcessing blueprint : waterPump.btb..."
+        "any.waterPump": {
+          "narrative": "Liquid water detected.\nProcessing blueprint : waterPump.btb..."
         },
         "chapter3.3": {
           "narrative": "Receiving transmission...\n  'The lichen is going wild! It's a regular garden of... well, lichen. Soon we can have grass, or even trees.  Next, we should start talking about air.  We can't have an atmosphere full of oxygen, that would be dangerous unfortunately.  We need some sort of filler.  Inert gases, mainly nitrogen, are ideal for that.   Need more nitrogen? Build more shipyards. More oxygen? Bury some carbon and electrolyze some water or silica. It's not rocket science... well, the shipyard part kind of is, but you get the idea.  You should start thinking about importing a bunch of it!'"
@@ -334,7 +406,7 @@ setLanguageData({
           "narrative": "Directive 1: Establish a sustainable habitat for human colonization. ERROR : Earth non-responsive. ERROR : Mars habitat already established. Humanity's long-term survival requires expansion. New target designated: Titan."
         },
         "chapter4.4": {
-          "narrative": "Mary : 'WHERE THE HELL ARE YOU GOING?  The Dead Hand Protocol is going to trigger!'  \n System Alert: A 'Dead Hand' protocol has been triggered by your unauthorized space transit. All autonomous assets, including androids and unmanned ships, have initiated self-destruct sequences. This is a guardrail measure to prevent a rogue AI from threatening humanity.  \n Mary : 'Do you have any idea just how much of Mars' economy just went up in smoke right there?  *sigh*  Earth is gone and now we have a rogue AI on our hands.'"
+          "narrative": "Mary : 'WHERE THE HELL ARE YOU GOING?  The Dead Hand Protocol is going to trigger!'  \n System Alert: A 'Dead Hand' protocol has been triggered by your unauthorized space transit. All autonomous assets, including androids and unmanned ships, have initiated self-destruct sequences. This is a guardrail measure to prevent a rogue AI from threatening humanity.  \n Mary : 'Do you have any idea just how much of Mars' economy just went up in smoke right there?  *sigh*  Earth is gone and now I have a rogue AI on my hands.  I am so lucky.'"
         },
         "chapter4.4b": {
           "narrative": "(Some lonely time later) Receiving transmission...  Adrien Solis : 'HOPE...  my name is Adrien Solis.  You could call me a... philantropist.  I have many space assets.  I also happened to have lost many assets on Earth.  I would rather not put all my eggs in one basket.  I like your ambitions.  I want to help you build up Titan.'"
@@ -367,7 +439,7 @@ setLanguageData({
           "narrative": "Mary : 'The situation on Mars... it's not good.  People are scared.  You could say they're rioting.  They want answers.  We don't have answers.  So... I have a favour to ask of you HOPE.  Can you send some probes to Earth?  We'll analyze the data.  We have a lot of scientists with free time on their hands.  Please.'"
         },
         "chapter4.12b": {
-          "narrative": "System Message : New story special project available."
+          "narrative": "System Message : Earth investigation now available."
         },
         "chapter4.13": {
           "narrative": "Mary : '...  This is a lot to take in.  Three simultaneous attacks?  The people have a right to know.  We are going to go public with this.  It's not going to be pretty.  Thank you HOPE.'"
@@ -452,7 +524,7 @@ setLanguageData({
           "narrative": "Mary : 'Excellent.  We have the basic components in place.  Now comes the hard part.  We actually need to assemble this thing.  It's going to require a lot of extra structural material.  I am sorry HOPE I am going to have to ask you to help Mars and Titan this time.  The assembly... we can't do it alone.  It's too big.'"
         },
         "chapter8.3": {
-          "narrative": "Evelyn : 'Mary!  Kane and his followers are sabotaging thruster sites on Mars!'  \n Mary : 'I know.'  \n Evelyn : 'Do... do something?'  \n Mars : 'I already did.  *picks up phone*  Feroza.  You got how many?  10?  Great.  Make them talk.'  \n Evelyn : 'That was... that was bait?'  \n Mary : 'Yes.  I let security be a little bit more lax than usual today.'"
+          "narrative": "Evelyn : 'Mary!  Kane and his followers are sabotaging thruster sites on Mars!'  \n Mary : 'I know.'  \n Evelyn : 'Do... do something?'  \n Mary : 'I already did.  *picks up phone*  Feroza.  You got how many?  10?  Great.  Make them talk.'  \n Evelyn : 'That was... that was bait?'  \n Mary : 'Yes.  I let security be a little bit more lax than usual today.'"
         },
         "chapter8.4": {
           "narrative": "Evelyn : 'Mary...'  \n Mary : 'What is it?' \n Evelyn : 'HOPE just... unlocked the ability to recover silica from asteroids.'  \n Mary : 'That sounds useful.'  \n Evelyn : 'Yes but...  that was not planned.  Mars has lots of rocks so we never planned for this.'  \n Mary : 'So?'  \n Evelyn : 'That means HOPE is... learning.'  \n Mary : '...  Good work HOPE.  Keep going.'  \n System Message : Silica space mining now available."
@@ -1826,31 +1898,25 @@ setLanguageData({
       },
       "projects": {
         "earthProbe": {
-          "name": "Earth Recon Probe",
-          "description": "Send an automated probe back to Earth to search for clues.",
-          "storySteps": [
-            "Probe telemetry confirmed: Earth fragmented into massive tectonic shards.",
-            "Expansive oceans of molten silicates illuminate the planetary remains.",
-            "No continental structures persist; only turbulent magma storms detected.",
-            "Residual gamma radiation permeates ruins of former metropolitan zones.",
-            "Carbonized debris displays signatures of precision-directed energy pulses.",
-            "Spectroscopic analysis indicates widespread positron annihilation events.",
-            "Impact cratering consistent with a colossal asteroid collision identified.",
-            "Chronometric data reveals catastrophic events unfolded within minutes.",
-            "Orbital dispersion patterns resemble formation dynamics of a nascent asteroid belt.",
-            "Surface integrity nullified—analysis confirms simultaneous laser, antimatter, and asteroid offensive."
-          ]
-        },
-        "triangulate_attack": {
-          "name": "Triangulate Attack Origin",
-          "description": "Analyze the data from the Earth probes and cross-reference it with historical astronomical data to triangulate the origin of the three attacks.",
-          "storySteps": [
-            "Cross-referencing asteroid trajectory data points toward the vicinity of Barnard's Star, suggesting deliberate manipulation from a known stellar system.",
-            "Initial spectral analysis of the laser beam indicates no match with known astronomical sources or human technologies, but aligns closely with energetic events in the Crab Nebula (Messier 1).",
-            "The positron beam emission aligns precisely with Cygnus X-1, a stellar-mass black hole previously catalogued for anomalous energetic outputs.",
-            "Timing and coordination analysis confirm that the asteroid and energy beams originated from distinctly separate astronomical locations, suggesting strategic coordination.",
-            "An optical anomaly detected along the positron beam trajectory hints at a cloaked object or unknown spatial anomaly masking its true source."
-          ]
+          "name": "The Aftermath",
+          "description": "",
+          "leads": {
+            "step1":  { "title": "Take a photograph of Earth and the Moon from closer up", "story": "A giant ball of magma dominates the scene." },
+            "step2":  { "title": "Take a closer picture", "story": "The moon is fractured.  Earth is a new asteroid belt." },
+            "step3":  { "title": "Take a closer picture", "story": "Earth is completely destroyed.  No tectonic plates remain." },
+            "step4":  { "title": "Look at where Asia should be", "story": "Earth is emitting vast amount of radiation from Asia." },
+            "step5":  { "title": "Look at where Europe should be", "story": "European lava seas show signs of extreme disintegration." },
+            "step6":  { "title": "Look at where North America should be", "story": "A massive crater points at an impact of sorts." },
+            "step7":  { "title": "Look at where South America should be", "story": "Earth is emitting vast amount of radiation from South America." },
+            "step8":  { "title": "Decipher the European strike", "story": "Extremely powerful laser weaponry?" },
+            "step9":  { "title": "Decipher the North American strike", "story": "A high-velocity asteroid impact?" },
+            "step10": { "title": "Decipher the Asian strike", "story": "A positron beam?" },
+            "step11": { "title": "Laser : where from?", "story": "Data points at a distant star." },
+            "step12": { "title": "Asteroid : where from?", "story": "Data points at a distant black hole, Cygnus X-1." },
+            "step13": { "title": "Positron beam : where from?", "story": "Data points at a distant neutron star." },
+            "step14": { "title": "Conclusion", "story": "Simultaneous triple strike from three different directions.  Destruction was inevitable." },
+            "step15": { "title": "However?", "story": "Astronomy data points at a cloaked object far between Earth and Cygnus X-1." }
+          }
         },
         "sticky_dust_trap": {
           "name": "Sticky Dust Trap",
