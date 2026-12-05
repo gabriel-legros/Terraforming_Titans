@@ -276,7 +276,7 @@ function renderSpaceStorageUI(project, container) {
     updateSpaceStorageUI(project);
   });
   card.querySelector('.card-header').appendChild(transferWeightsToggle);
-  if (typeof makeCollapsibleCard === 'function') makeCollapsibleCard(card);
+  makeCollapsibleCard(card, () => project.updateUI());
   const cardBody = card.querySelector('.card-body');
 
   const topSection = document.createElement('div');
@@ -929,6 +929,7 @@ function renderSpaceStorageUI(project, container) {
       } else {
         project.resourceCaps[key] = { mode: draft.mode, value: draft.value || 0 };
       }
+      project.sanitizeResourceCaps();
       if (reserveDraft.mode === 'none') {
         delete project.resourceStrategicReserves[key];
       } else {
@@ -1367,24 +1368,17 @@ function renderSpaceStorageUI(project, container) {
   storeButton.classList.add('mode-button');
 
   const updateModeButtons = () => {
-    const withdrawalDisabled = project.isWithdrawalDisabled && project.isWithdrawalDisabled();
-    if (project.shipTransferMode === 'withdraw') {
-      withdrawButton.classList.add('selected');
-      mixedButton.classList.remove('selected');
-      storeButton.classList.remove('selected');
-    } else if (project.shipTransferMode === 'mixed') {
-      mixedButton.classList.add('selected');
-      withdrawButton.classList.remove('selected');
-      storeButton.classList.remove('selected');
-    } else {
-      storeButton.classList.add('selected');
-      withdrawButton.classList.remove('selected');
-      mixedButton.classList.remove('selected');
-    }
-    withdrawButton.disabled = withdrawalDisabled;
-    mixedButton.disabled = withdrawalDisabled;
-    withdrawButton.title = withdrawalDisabled ? getSpaceStorageUIText('ui.projects.spaceStorage.withdrawalDisabled', 'Withdrawal disabled on this world') : '';
-    mixedButton.title = withdrawalDisabled ? getSpaceStorageUIText('ui.projects.spaceStorage.withdrawalDisabled', 'Withdrawal disabled on this world') : '';
+    const withdrawalDisabled = project.isWithdrawalDisabled();
+    const withdraw = project.shipTransferMode === 'withdraw';
+    const mixed = project.shipTransferMode === 'mixed';
+    withdrawButton.classList.toggle('selected', withdraw);
+    mixedButton.classList.toggle('selected', mixed);
+    storeButton.classList.toggle('selected', !withdraw && !mixed);
+    const title = withdrawalDisabled ? getSpaceStorageUIText('ui.projects.spaceStorage.withdrawalDisabled', 'Withdrawal disabled on this world') : '';
+    if (withdrawButton.disabled !== withdrawalDisabled) withdrawButton.disabled = withdrawalDisabled;
+    if (mixedButton.disabled !== withdrawalDisabled) mixedButton.disabled = withdrawalDisabled;
+    if (withdrawButton.title !== title) withdrawButton.title = title;
+    if (mixedButton.title !== title) mixedButton.title = title;
   };
 
   withdrawButton.addEventListener('click', () => {
@@ -1643,13 +1637,12 @@ function updateSpaceStorageUI(project) {
       value: formatNumber(rate, true, 3)
     });
   }
-  if (els.usageCells) {
-    const capLimits = project.getResourceCapLimits();
+  if (els.usageCells && !els.storageCard.classList.contains('collapsed') && !els.projectItem?.classList.contains('collapsed')) {
     storageResourceOptions.forEach(opt => {
       const cell = els.usageCells[opt.resource];
       if (cell) {
-        const amount = project.getStoredResourceValue ? project.getStoredResourceValue(opt.resource) : 0;
-        const capLimit = capLimits[opt.resource];
+        const amount = project.getStoredResourceValue(opt.resource);
+        const capLimit = project.getResourceCapLimit(opt.resource);
         const usage = Number.isFinite(capLimit)
           ? `${formatNumber(amount, false, 2)}/${formatNumber(Math.max(0, capLimit), false, 2)}`
           : formatNumber(amount, false, 2);

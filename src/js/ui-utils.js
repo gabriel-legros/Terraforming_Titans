@@ -525,7 +525,7 @@ function setToggleButtonState(toggle, enabled) {
   }
 }
 
-function makeCollapsibleCard(card) {
+function makeCollapsibleCard(card, onExpand) {
   if (!card) return;
   const header = card.querySelector('.card-header');
   if (!header) return;
@@ -537,8 +537,9 @@ function makeCollapsibleCard(card) {
   const title = header.querySelector('.card-title');
   const toggleTarget = title || header;
   const toggle = () => {
-    card.classList.toggle('collapsed');
-    arrow.innerHTML = card.classList.contains('collapsed') ? '&#9654;' : '&#9660;';
+    const collapsed = card.classList.toggle('collapsed');
+    arrow.innerHTML = collapsed ? '&#9654;' : '&#9660;';
+    if (!collapsed && onExpand) onExpand();
   };
   arrow.addEventListener('click', toggle);
   if (toggleTarget !== arrow) toggleTarget.addEventListener('click', toggle);
