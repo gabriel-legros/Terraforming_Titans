@@ -713,33 +713,6 @@ Max assignment: floor(${formatNumber(capRate, true, 3)} x ${formatNumber(complex
     return dysonManagerInstance?.getOverflowEnergyPerSecond?.() || 0;
   }
 
-  getSpaceStoragePendingDelta(accumulatedChanges, resourceKey) {
-    return accumulatedChanges?.spaceStorage?.[resourceKey] || 0;
-  }
-
-  getStoredResourceValueForTick(storage, resourceKey, accumulatedChanges = null) {
-    const pending = this.getSpaceStoragePendingDelta(accumulatedChanges, resourceKey);
-    return Math.max(0, storage.getStoredResourceValue(resourceKey) + pending);
-  }
-
-  getUsedStorageForTick(storage, accumulatedChanges = null) {
-    storage.reconcileUsedStorage?.();
-    const base = Math.max(0, storage.usedStorage || 0);
-    if (!accumulatedChanges || !accumulatedChanges.spaceStorage) {
-      return base;
-    }
-    let delta = 0;
-    for (const resourceKey in accumulatedChanges.spaceStorage) {
-      delta += accumulatedChanges.spaceStorage[resourceKey] || 0;
-    }
-    return Math.max(0, base + delta);
-  }
-
-  getAvailableStorageSpaceForTick(storage, accumulatedChanges = null) {
-    const used = this.getUsedStorageForTick(storage, accumulatedChanges);
-    return Math.max(0, (storage.maxStorage || 0) - used);
-  }
-
   applySpaceStorageDeltaForTick(resourceKey, delta, accumulatedChanges = null) {
     if (!(delta !== 0)) {
       return;
@@ -1166,7 +1139,7 @@ Max assignment: floor(${formatNumber(capRate, true, 3)} x ${formatNumber(complex
       return 0;
     }
 
-    const availableSpace = this.getAvailableStorageSpaceForTick(storage, accumulatedChanges);
+    const availableSpace = storage.getStorageFreeSpaceForTick(accumulatedChanges);
     const stored = Math.min(amount, availableSpace);
     if (!(stored > 0)) {
       return 0;

@@ -470,7 +470,16 @@ class SpaceStorageProject extends SpaceshipProject {
     return Array.from(keys);
   }
 
-  getResourceCapLimits(capOverrides = null) {
+  getResourceCapLimits(capOverrides = null, projectedCapacity = null) {
+    const capacity = projectedCapacity ?? this.maxStorage;
+    const cacheable = !capOverrides && projectedCapacity === null;
+    const storageResources = resources.spaceStorage;
+    const cached = this.resourceCapLimitCache;
+    if (cacheable && cached?.capacity === capacity && cached.caps === this.resourceCaps
+      && cached.storageResources === storageResources) {
+      return cached.limits;
+    }
+
     const sourceCaps = capOverrides
       ? { ...(this.resourceCaps || {}), ...capOverrides }
       : (this.resourceCaps || {});
@@ -490,7 +499,7 @@ class SpaceStorageProject extends SpaceshipProject {
         return;
       }
       if (setting.mode === 'percent') {
-        const limit = Math.max(0, (this.maxStorage * (setting.value || 0)) / 100);
+        const limit = Math.max(0, (capacity * (setting.value || 0)) / 100);
         limits[resourceKey] = limit;
         fixedTotal += limit;
         return;
@@ -507,24 +516,17 @@ class SpaceStorageProject extends SpaceshipProject {
       }
     });
 
-    const remainingStorage = Math.max(0, this.maxStorage - fixedTotal);
-    if (remainingCount > 0) {
-      const splitCap = remainingStorage / remainingCount;
-      keys.forEach((resourceKey) => {
-        if (Object.prototype.hasOwnProperty.call(limits, resourceKey)) {
-          return;
-        }
-        const setting = this.getResourceCapSettingFromSource(resourceKey, sourceCaps);
-        limits[resourceKey] = setting.mode === 'remaining' ? splitCap : 0;
-      });
-      return limits;
-    }
-
+    const remainingStorage = Math.max(0, capacity - fixedTotal);
+    const splitCap = remainingCount > 0 ? remainingStorage / remainingCount : 0;
     keys.forEach((resourceKey) => {
       if (Object.prototype.hasOwnProperty.call(limits, resourceKey)) {
         return;
       }
       const setting = this.getResourceCapSettingFromSource(resourceKey, sourceCaps);
+      if (remainingCount > 0) {
+        limits[resourceKey] = setting.mode === 'remaining' ? splitCap : 0;
+        return;
+      }
       if (!hasWeightCap) {
         limits[resourceKey] = setting.mode === 'weight' ? 0 : Infinity;
         return;
@@ -536,20 +538,13 @@ class SpaceStorageProject extends SpaceshipProject {
       }
     });
 
+    if (cacheable) {
+      this.resourceCapLimitCache = { capacity, caps: this.resourceCaps, storageResources, limits };
+    }
     return limits;
   }
 
   getResourceCapLimit(resourceKey, capOverrides = null) {
-    // Built-in resources are present on every world and share one allocation.
-    // Draft overrides and world-specific resource keys use a fresh calculation.
-    if (!capOverrides && SPACE_STORAGE_RESOURCE_KEYS.includes(resourceKey)) {
-      const capacity = this.maxStorage;
-      const cached = this.resourceCapLimitCache;
-      if (!cached || cached.capacity !== capacity || cached.caps !== this.resourceCaps) {
-        this.resourceCapLimitCache = { capacity, caps: this.resourceCaps, limits: this.getResourceCapLimits() };
-      }
-      return this.resourceCapLimitCache.limits[resourceKey];
-    }
     const limits = this.getResourceCapLimits(capOverrides);
     if (Object.prototype.hasOwnProperty.call(limits, resourceKey)) {
       return limits[resourceKey];
@@ -981,34 +976,23 @@ class SpaceStorageProject extends SpaceshipProject {
     return Math.max(0, stored - reserve);
   }
 
-  getUsedStorageForTick(accumulatedChanges = null) {
+  getUsedStorageForTick(accumulatedChanges = null, capLimits = this.getResourceCapLimits()) {
     let used = 0;
-    const storageResources = resources?.spaceStorage;
-    if (storageResources) {
-      for (const resourceKey in storageResources) {
-        const entry = storageResources[resourceKey];
-        const value = Number(entry?.value);
-        if (Number.isFinite(value) && value > 0) {
-          used += value;
-        }
-      }
+    for (const resourceKey in resources.spaceStorage) {
+      const stored = this.getStoredResourceValueForTick(resourceKey, accumulatedChanges);
+      const limit = capLimits[resourceKey];
+      // Overflow is settled separately and cannot occupy another resource's space.
+      used += Number.isFinite(limit) ? Math.min(stored, limit) : stored;
     }
-    const pendingStorage = accumulatedChanges?.spaceStorage || null;
-    if (!pendingStorage) {
-      return Math.max(0, used);
-    }
-    for (const resourceKey in pendingStorage) {
-      used += pendingStorage[resourceKey] || 0;
-    }
-    return Math.max(0, used);
+    return used;
   }
 
   getStorageFreeSpaceForTick(accumulatedChanges = null) {
     return Math.max(0, this.maxStorage - this.getUsedStorageForTick(accumulatedChanges));
   }
 
-  getStorageCapRemainingForTick(resourceKey, accumulatedChanges = null) {
-    const capLimit = this.getResourceCapLimit(resourceKey);
+  getStorageCapRemainingForTick(resourceKey, accumulatedChanges = null, capLimits = this.getResourceCapLimits()) {
+    const capLimit = capLimits[resourceKey];
     if (!Number.isFinite(capLimit)) {
       return Infinity;
     }
@@ -1170,7 +1154,7 @@ class SpaceStorageProject extends SpaceshipProject {
     return requiredCapacity;
   }
 
-  calculateContinuousTransferPlanForMode(mode, deltaTime, accumulatedChanges = null, productivity = 1) {
+  calculateContinuousTransferPlanForMode(mode, deltaTime, accumulatedChanges = null, productivity = 1, projectedCapacity = null) {
     const workerRatio = this.getHazardousMachineryWorkerAvailabilityRatio();
     const operationFraction = this.isTeleporterTransferActive()
       ? (deltaTime / 1000) * Math.max(0, productivity)
@@ -1187,7 +1171,7 @@ class SpaceStorageProject extends SpaceshipProject {
       }
       capacity = Math.min(capacity, requiredCapacity);
     }
-    const plan = this.calculateTransferPlanForTick(capacity, accumulatedChanges, null, mode);
+    const plan = this.calculateTransferPlanForTick(capacity, accumulatedChanges, null, mode, projectedCapacity);
     const perShip = this.getShipCapacity(this.attributes.transportPerShip || 0);
     const shipCompletionCount = perShip > 0 ? plan.total / perShip : 0;
     return { plan, shipCompletionCount };
@@ -1230,59 +1214,6 @@ class SpaceStorageProject extends SpaceshipProject {
     if (!(duration > 0) || duration === Infinity) return 0;
     const plan = this.planExpansionProgress(deltaTime / duration * Math.max(0, productivity), this.getConsumableCost());
     return (plan.progress + plan.carriedProgress) * this.capacityPerCompletion * this.getEffectiveStorageCapacityMultiplier();
-  }
-
-  applyEstimatedExpansionStorageHeadroom(accumulatedChanges, deltaTime = 1000, productivity = 1) {
-    if (!accumulatedChanges) {
-      return accumulatedChanges;
-    }
-    const storageGain = this.estimateExpansionStorageGainForTick(deltaTime, productivity);
-    if (!(storageGain > 0)) {
-      return accumulatedChanges;
-    }
-    const selected = this.getUnlockedSelectedResources()
-      .filter(entry => this.getShipTransferModeForResource(entry.resource) === 'store');
-    if (selected.length === 0) {
-      return accumulatedChanges;
-    }
-    accumulatedChanges.spaceStorage ||= {};
-    if (selected.length === 1) {
-      const key = selected[0].resource;
-      accumulatedChanges.spaceStorage[key] = (accumulatedChanges.spaceStorage[key] || 0) - storageGain;
-      return accumulatedChanges;
-    }
-    const weighted = selected.map((entry) => ({
-      key: entry.resource,
-      weight: Math.max(0, this.getResourceTransferWeight(entry.resource))
-    }));
-    const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
-    if (!(totalWeight > 0)) {
-      const split = storageGain / selected.length;
-      selected.forEach((entry) => {
-        const key = entry.resource;
-        accumulatedChanges.spaceStorage[key] = (accumulatedChanges.spaceStorage[key] || 0) - split;
-      });
-      return accumulatedChanges;
-    }
-    weighted.forEach((item) => {
-      const amount = storageGain * (item.weight / totalWeight);
-      if (amount > 0) {
-        accumulatedChanges.spaceStorage[item.key] = (accumulatedChanges.spaceStorage[item.key] || 0) - amount;
-      }
-    });
-    return accumulatedChanges;
-  }
-
-  cloneAccumulatedChangesForPlanning(accumulatedChanges = null) {
-    if (!accumulatedChanges) {
-      return {};
-    }
-    const clone = {};
-    for (const category in accumulatedChanges) {
-      const source = accumulatedChanges[category];
-      clone[category] = source && typeof source === 'object' ? { ...source } : source;
-    }
-    return clone;
   }
 
   applyAccumulatedResourceDelta(category, resourceKey, amount, accumulatedChanges = null) {
@@ -1906,7 +1837,7 @@ class SpaceStorageProject extends SpaceshipProject {
     return { transfers, total };
   }
 
-  calculateTransferPlanForTick(capacityOverride = null, accumulatedChanges = null, selections = null, modeFilter = 'all') {
+  calculateTransferPlanForTick(capacityOverride = null, accumulatedChanges = null, selections = null, modeFilter = 'all', projectedCapacity = null) {
     const transfers = [];
     let total = 0;
     const selected = selections ?? this.getUnlockedSelectedResources();
@@ -1920,7 +1851,10 @@ class SpaceStorageProject extends SpaceshipProject {
     }));
     const totalWeight = weightedSelected.reduce((sum, item) => sum + item.weight, 0);
     if (!Number.isFinite(totalWeight) || totalWeight <= 0) return { transfers, total };
-    let availableFreeSpace = this.getStorageFreeSpaceForTick(accumulatedChanges);
+    const capLimits = modeFilter === 'withdraw' ? null : this.getResourceCapLimits(null, projectedCapacity);
+    let availableFreeSpace = capLimits
+      ? (projectedCapacity ?? this.maxStorage) - this.getUsedStorageForTick(accumulatedChanges, capLimits)
+      : 0;
 
     const resolveMode = (resourceKey) => {
       if (this.shipTransferMode === 'mixed') {
@@ -1944,12 +1878,17 @@ class SpaceStorageProject extends SpaceshipProject {
       if (!Number.isFinite(amount) || amount <= 0) return;
       transfers.push({ mode: 'withdraw', category: target.category, resource: target.resource, amount, storageKey: entry.resource });
       total += amount;
-      availableFreeSpace += amount;
+      if (capLimits) {
+        const limit = capLimits[entry.resource];
+        const balance = this.getStoredResourceValueForTick(entry.resource, accumulatedChanges);
+        const overflow = Number.isFinite(limit) ? Math.max(0, balance - limit) : 0;
+        availableFreeSpace += Math.max(0, amount - overflow);
+      }
     };
 
     const applyStoreForResource = (entry, weightedCapacity) => {
       if (!Number.isFinite(availableFreeSpace) || availableFreeSpace <= 0) return;
-      const capRemaining = this.getStorageCapRemainingForTick(entry.resource, accumulatedChanges);
+      const capRemaining = this.getStorageCapRemainingForTick(entry.resource, accumulatedChanges, capLimits);
       if (capRemaining <= 0) return;
       const source = this.getTransferEndpoint(entry);
       const sourceEntry = { category: source.category, resource: source.resource };
@@ -2630,20 +2569,7 @@ class SpaceStorageProject extends SpaceshipProject {
 
     if (this.isShipOperationContinuous()) {
       const seconds = deltaTime / 1000;
-      let planningChanges = this.cloneAccumulatedChangesForPlanning(accumulatedChanges);
-      if (!accumulatedChanges) {
-        const estimatedStoreSupply = this.buildStoreEstimateAccumulatedChanges(deltaTime);
-        if (estimatedStoreSupply) {
-          for (const category in estimatedStoreSupply) {
-            planningChanges[category] ||= {};
-            for (const resourceKey in estimatedStoreSupply[category]) {
-              planningChanges[category][resourceKey] =
-                (planningChanges[category][resourceKey] || 0) + estimatedStoreSupply[category][resourceKey];
-            }
-          }
-        }
-      }
-      planningChanges = this.applyEstimatedExpansionStorageHeadroom(planningChanges, deltaTime, 1) || planningChanges;
+      const planningChanges = accumulatedChanges ?? this.buildStoreEstimateAccumulatedChanges(deltaTime);
       const withdrawalProductivity = this.usesContinuousWithdrawalProductivity()
         ? productivity
         : 1;
@@ -2655,7 +2581,9 @@ class SpaceStorageProject extends SpaceshipProject {
       );
       this.addShipCompletionCostsToTotals(totals, withdrawalPlan.shipCompletionCount, applyRates, seconds);
       if (this.hasContinuousTransferMode('store')) {
-        const storePlan = this.calculateContinuousTransferPlanForMode('store', deltaTime, planningChanges, 1);
+        const storageGain = this.estimateExpansionStorageGainForTick(deltaTime, 1);
+        const projectedCapacity = storageGain > 0 ? this.maxStorage + storageGain : null;
+        const storePlan = this.calculateContinuousTransferPlanForMode('store', deltaTime, planningChanges, 1, projectedCapacity);
         this.addShipCompletionCostsToTotals(totals, storePlan.shipCompletionCount, applyRates, seconds);
       }
       return totals;
