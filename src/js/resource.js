@@ -89,7 +89,7 @@ function initializeAccumulatedSpecialChanges() {
       planetaryMassTons: 0,
       stellarMassTons: 0
     },
-    zonalSurfaceTransfers: []
+    resourceTransfers: []
   };
 }
 
@@ -135,9 +135,9 @@ function reportStellarAbsorptionRates(deltaTime, stellarAbsorption) {
   );
 }
 
-function settleZonalSurfaceTransfers(deltaTime, accumulatedChanges, accumulatedSpecialChanges) {
+function settleResourceTransfers(deltaTime, accumulatedChanges, accumulatedSpecialChanges) {
   const seconds = deltaTime / 1000;
-  for (const transfer of accumulatedSpecialChanges.zonalSurfaceTransfers) {
+  for (const transfer of accumulatedSpecialChanges.resourceTransfers) {
     const inputRatio = transfer.requestedInput > 0
       ? Math.max(0, Math.min(transfer.actualInput / transfer.requestedInput, 1))
       : 0;
@@ -2525,7 +2525,7 @@ function produceResources(deltaTime, buildings) {
       accumulatedChanges,
       accumulatedSpecialChanges
     });
-    settleZonalSurfaceTransfers(deltaTime, accumulatedChanges, accumulatedSpecialChanges);
+    settleResourceTransfers(deltaTime, accumulatedChanges, accumulatedSpecialChanges);
   }
 
   if(researchManager && typeof researchManager.update === 'function'){
@@ -2555,7 +2555,7 @@ function produceResources(deltaTime, buildings) {
     }
   }
 
-  // Zonal transfers credit their actual production only after the climate substeps.
+  // Resource transfers credit their actual production only after the climate substeps.
   settleMaintenanceConversions(deltaTime, accumulatedChanges, pendingMaintenanceConversions);
 
   if (terraforming) {

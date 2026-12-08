@@ -191,10 +191,12 @@ registerTerraformingMethods('resources', ({
     const wovenAtmosphericChanges = {};
     const wovenSurfaceChanges = {};
     const wovenDepositChanges = {};
-    const zonalSurfaceTransfers = options.accumulatedSpecialChanges?.zonalSurfaceTransfers || [];
+    const resourceTransfers = options.accumulatedSpecialChanges?.resourceTransfers || [];
     const aerobrakingHeatEnergyJ = options.accumulatedSpecialChanges?.aerobrakingHeatEnergyJ || 0;
-    for (const transfer of zonalSurfaceTransfers) {
-      transfer.surfaceKeys = this.zonalSurfaceResourceConfigs.find(config => config.name === transfer.input.resource).keys;
+    for (const transfer of resourceTransfers) {
+      if (transfer.input.category === 'surface') {
+        transfer.surfaceKeys = this.zonalSurfaceResourceConfigs.find(config => config.name === transfer.input.resource).keys;
+      }
     }
     let wovenAlbedoChange = 0;
     if (accumulatedChanges) {
@@ -261,8 +263,15 @@ registerTerraformingMethods('resources', ({
         const resource = this.resources.surface[key];
         resource.value = Math.max(0, resource.value + wovenDepositChanges[key] * fraction);
       }
-      for (const transfer of zonalSurfaceTransfers) {
+      for (const transfer of resourceTransfers) {
         const requestedStepInput = transfer.requestedInput * fraction;
+        if (transfer.input.category === 'atmospheric') {
+          const resource = this.resources.atmospheric[transfer.input.resource];
+          const withdrawn = Math.min(requestedStepInput, resource.value);
+          resource.value -= withdrawn;
+          transfer.actualInput += withdrawn;
+          continue;
+        }
         const changesByZone = this.distributeSurfaceChangesToZones({
           [transfer.input.resource]: -requestedStepInput
         });
@@ -344,7 +353,7 @@ registerTerraformingMethods('resources', ({
       }
     }
     applyAtmosphericChemistryRates(this.resources, combinedChemChanges, totalRealSeconds, combinedChemProcessChanges);
-    if (zonalSurfaceTransfers.length > 0) {
+    if (resourceTransfers.some(transfer => transfer.input.category === 'surface')) {
       this.synchronizeGlobalResources();
     }
     if (options.refreshStandaloneRates) {

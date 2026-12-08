@@ -206,7 +206,7 @@ class Building extends EffectableEntity {
         kesslerDebrisSize,
         disableWhenHazard,
         automationRequiresEverEnabled,
-        zonalSurfaceTransfer
+        resourceTransfer
       } = config;
   
       this.name = buildingName;
@@ -246,7 +246,7 @@ class Building extends EffectableEntity {
         ? disableWhenHazard.slice()
         : [];
       this.automationRequiresEverEnabled = automationRequiresEverEnabled === true;
-      this.zonalSurfaceTransfer = zonalSurfaceTransfer || null;
+      this.resourceTransfer = resourceTransfer || null;
       this.aerostatReduction = Math.max(
         0,
         Number.isFinite(aerostatReduction) ? aerostatReduction : 0
@@ -1860,8 +1860,8 @@ class Building extends EffectableEntity {
 
   // Updated produce function to track production rates
   produce(accumulatedChanges, deltaTime) {
-    if (this.zonalSurfaceTransfer) {
-      this.zonalSurfaceTransferRequestedOutput = 0;
+    if (this.resourceTransfer) {
+      this.resourceTransferRequestedOutput = 0;
     }
     // If reversal is enabled, this building should not produce its recipe output; it is consuming instead
     if (this.reversalAvailable && this.reverseEnabled) {
@@ -1889,13 +1889,13 @@ class Building extends EffectableEntity {
         }
         this.currentProduction[productionTarget.category][productionTarget.resource] = productionTarget.amount;
 
-        const transferOutput = this.zonalSurfaceTransfer?.output;
+        const transferOutput = this.resourceTransfer?.output;
         if (
           transferOutput
           && productionTarget.category === transferOutput.category
           && productionTarget.resource === transferOutput.resource
         ) {
-          this.zonalSurfaceTransferRequestedOutput = productionTarget.amount;
+          this.resourceTransferRequestedOutput = productionTarget.amount;
           continue;
         }
 
@@ -1976,20 +1976,20 @@ class Building extends EffectableEntity {
         // Track actual consumption in the building
         this.currentConsumption[category][resource] = scaledConsumption;
 
-        const transferInput = this.zonalSurfaceTransfer?.input;
+        const transferInput = this.resourceTransfer?.input;
         if (
           transferInput
           && category === transferInput.category
           && resource === transferInput.resource
         ) {
-          accumulatedSpecialChanges.zonalSurfaceTransfers.push({
+          accumulatedSpecialChanges.resourceTransfers.push({
             structure: this,
             source: this.getRateSource(),
             rateType: 'building',
             input: transferInput,
-            output: this.zonalSurfaceTransfer.output,
+            output: this.resourceTransfer.output,
             requestedInput: scaledConsumption,
-            requestedOutput: this.zonalSurfaceTransferRequestedOutput || 0,
+            requestedOutput: this.resourceTransferRequestedOutput || 0,
             actualInput: 0,
           });
           continue;

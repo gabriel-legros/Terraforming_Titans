@@ -70,7 +70,7 @@ const buildingsParameters = {
     consumption: { colony : {energy : 10000}, surface: { ice: 1 } },
     realisticEnergyConsumption: 4_700,
     production: { colony: { water: 1 } },
-    zonalSurfaceTransfer: {
+    resourceTransfer: {
       input: { category: 'surface', resource: 'ice' },
       output: { category: 'colony', resource: 'water' }
     },
@@ -92,7 +92,7 @@ const buildingsParameters = {
     consumption: { colony : {energy : 10000}, surface: {liquidWater: 1000 } },
     realisticEnergyConsumption: 20_000,
     production: { colony: { water: 1000 } },
-    zonalSurfaceTransfer: {
+    resourceTransfer: {
       input: { category: 'surface', resource: 'liquidWater' },
       output: { category: 'colony', resource: 'water' }
     },
@@ -113,6 +113,10 @@ const buildingsParameters = {
     cost: { colony: { components: 10, electronics: 1 } },
     consumption: { atmospheric: { atmosphericWater: 1 } },
     production: { colony: { water: 1 } },
+    resourceTransfer: {
+      input: { category: 'atmospheric', resource: 'atmosphericWater' },
+      output: { category: 'colony', resource: 'water' }
+    },
     storage: {},
     dayNightActivity: false,
     canBeToggled: true,
