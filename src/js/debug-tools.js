@@ -407,7 +407,7 @@
       const liquidWater = this.zonalSurface.liquidWater[zone] || 0;
       const surfaceIce = this.zonalSurface.ice[zone] || 0;
       const surfaceDryIce = this.zonalSurface.dryIce[zone] || 0;
-      const liquidWaterCoverage = estimateCoverage(liquidWater, zoneArea);
+      const liquidWaterCoverage = estimateCoverage(liquidWater, zoneArea, undefined, 'liquidWater');
       const iceCoverage = estimateCoverage(surfaceIce, zoneArea, 0.01);
       const dryIceCoverage = estimateCoverage(surfaceDryIce, zoneArea, 0.01);
 
@@ -491,7 +491,7 @@
       potentialCondensationRateFactor += co2CondRateFactor;
 
       const liquidMethane = zoneData.liquidMethane || 0;
-      const liquidMethaneCoverage = estimateCoverage(liquidMethane, zoneArea);
+      const liquidMethaneCoverage = estimateCoverage(liquidMethane, zoneArea, undefined, 'liquidMethane');
       const methaneEvaporationRateValue = calculateMethaneEvaporationRate({
         zoneArea,
         liquidMethaneCoverage,

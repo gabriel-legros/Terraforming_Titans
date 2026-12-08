@@ -1796,13 +1796,12 @@ function estimateFlux(res) {
   try {
     const c = res.merged?.celestialParameters || {};
     const star = resolveWorldStar(res);
-    const Lsun = 3.828e26; // W
-    const AU = 149597870700; // m
+    const { solarLuminosityW, astronomicalUnitMeters } = terraformingParameters.physical;
     const distanceAU = res.orbitAU ?? c.distanceFromSun;
     if (!star || !distanceAU) return 0;
     const luminosity = Number.isFinite(star.luminositySolar) ? star.luminositySolar : 1;
     if (luminosity <= 0) return 0;
-    return (Lsun * luminosity) / (4 * Math.PI * Math.pow(distanceAU * AU, 2));
+    return (solarLuminosityW * luminosity) / (4 * Math.PI * Math.pow(distanceAU * astronomicalUnitMeters, 2));
   } catch {
     return 0;
   }
@@ -1812,7 +1811,7 @@ function estimateEquilibriumTemp(res, fluxWm2) {
   try {
     const c = res.merged?.celestialParameters || {};
     const albedo = c.albedo ?? 0.3;
-    const sigma = 5.670374419e-8;
+    const sigma = terraformingParameters.physical.stefanBoltzmannConstant;
     if (!fluxWm2) return null;
     return Math.pow((fluxWm2 * (1 - albedo)) / (4 * sigma), 0.25);
   } catch {

@@ -387,7 +387,7 @@ var terraformingParameters = {
       liquidAlbedo: 0.15,
       solidAlbedo: 0.75,
       triplePointTemperatureK: 54.361,
-      triplePointPressurePa: 1.146e3,
+      triplePointPressurePa: 146.3,
       criticalPointTemperatureK: 154.581,
       criticalPointPressurePa: 5.043e6,
       boilingPointTemperatureK: 90.188,
@@ -703,6 +703,8 @@ var terraformingParameters = {
     },
     coverage: {
       defaultScale: 0.0001,
+      smallPoolBreakpoint: 1e-6,
+      smallPoolOffset: 1e-21,
       curveBreakpoint: 0.002926577381,
       linearSlope: 50,
       logarithmicIntercept: 1

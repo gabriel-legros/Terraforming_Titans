@@ -1179,7 +1179,7 @@
           sand = c.fineSand;
         } else {
           const area = (t.celestialParameters.surfaceArea || 0) * getZonePercentage(zone);
-          w = estimateCoverage(t.zonalSurface.liquidWater[zone] || 0, area, 0.0001);
+          w = estimateCoverage(t.zonalSurface.liquidWater[zone] || 0, area, 0.0001, 'liquidWater');
           i = estimateCoverage(t.zonalSurface.ice[zone] || 0, area, 0.0001 * 100);
           b = estimateCoverage(t.zonalSurface.biomass[zone] || 0, area, 0.0001 * 100000);
           hb = estimateCoverage(t.zonalSurface.hazardousBiomass[zone] || 0, area, 0.0001 * 100000);

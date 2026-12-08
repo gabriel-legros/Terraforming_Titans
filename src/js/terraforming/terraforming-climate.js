@@ -1018,7 +1018,7 @@ registerTerraformingMethods('climate', ({
         for (const key of coverageKeys) {
           const zonalAmount = this.zonalSurface[key][zone] || 0;
           const scale = coverageScales[key] || baseScale;
-          cacheEntry[key] = estimateCoverage(zonalAmount, zoneArea, scale);
+          cacheEntry[key] = estimateCoverage(zonalAmount, zoneArea, scale, key);
         }
       }
       this.zonalCoverageCache[zone] = cacheEntry;

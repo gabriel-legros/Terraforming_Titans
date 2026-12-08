@@ -285,50 +285,13 @@ const ROGUE_STAR_TEMPLATE = {
 };
 const ROGUE_PULSAR_NAME = 'Rogue Pulsar';
 const ROGUE_PULSAR_FLUX_WM2 = 10;
-const SOLAR_FLUX_1AU_WM2 = 1361;
 
 const RWG_INITIAL_PHASE_RULES = {
-  water: {
-    atmosphereKey: 'atmosphericWater',
-    liquidKey: 'liquidWater',
-    iceKey: 'ice',
-    tripleTemperatureK: 273.16,
-    triplePressurePa: 611.657,
-    criticalTemperatureK: 647.096,
-  },
-  carbonDioxide: {
-    atmosphereKey: 'carbonDioxide',
-    liquidKey: 'liquidCO2',
-    iceKey: 'dryIce',
-    tripleTemperatureK: 216.58,
-    triplePressurePa: 5.185e5,
-    criticalTemperatureK: 304.1282,
-    lowPressureGasTransitionK: 194.67,
-  },
-  methane: {
-    atmosphereKey: 'atmosphericMethane',
-    liquidKey: 'liquidMethane',
-    iceKey: 'hydrocarbonIce',
-    tripleTemperatureK: 90.694,
-    triplePressurePa: 0.11696e6,
-    criticalTemperatureK: 190.564,
-  },
-  oxygen: {
-    atmosphereKey: 'oxygen',
-    liquidKey: 'liquidOxygen',
-    iceKey: 'oxygenIce',
-    tripleTemperatureK: 54.361,
-    triplePressurePa: 1.146e3,
-    criticalTemperatureK: 154.581,
-  },
-  nitrogen: {
-    atmosphereKey: 'inertGas',
-    liquidKey: 'liquidNitrogen',
-    iceKey: 'nitrogenIce',
-    tripleTemperatureK: 63.151,
-    triplePressurePa: 1.253e4,
-    criticalTemperatureK: 126.192,
-  },
+  water: { atmosphereKey: 'atmosphericWater' },
+  carbonDioxide: { atmosphereKey: 'carbonDioxide', lowPressureGasTransitionK: 194.67 },
+  methane: { atmosphereKey: 'atmosphericMethane' },
+  oxygen: { atmosphereKey: 'oxygen' },
+  nitrogen: { atmosphereKey: 'inertGas' },
 };
 
 function sumAtmosphericMass(atmosphere) {
@@ -337,15 +300,15 @@ function sumAtmosphericMass(atmosphere) {
   return total;
 }
 
-function phaseFromTemperature(temperatureK, totalPressurePa, rule) {
+function phaseFromTemperature(temperatureK, totalPressurePa, phaseParameters, lowPressureGasTransitionK) {
   const T = Number.isFinite(temperatureK) ? temperatureK : 0;
   const P = Number.isFinite(totalPressurePa) ? totalPressurePa : 0;
-  if (P <= rule.triplePressurePa) {
-    const sublimationK = rule.lowPressureGasTransitionK || rule.tripleTemperatureK;
+  if (P <= phaseParameters.triplePointPressurePa) {
+    const sublimationK = lowPressureGasTransitionK ?? phaseParameters.triplePointTemperatureK;
     return T < sublimationK ? 'ice' : 'gas';
   }
-  if (T < rule.tripleTemperatureK) return 'ice';
-  if (T >= rule.criticalTemperatureK) return 'gas';
+  if (T < phaseParameters.triplePointTemperatureK) return 'ice';
+  if (T >= phaseParameters.criticalPointTemperatureK) return 'gas';
   return 'liquid';
 }
 
@@ -364,10 +327,9 @@ function allocateCondensablePhases({
   surface,
   extraTotals = {},
 }) {
-  for (const rule of Object.values(RWG_INITIAL_PHASE_RULES)) {
-    const atmosphereKey = rule.atmosphereKey;
-    const liquidKey = rule.liquidKey;
-    const iceKey = rule.iceKey;
+  for (const [family, rule] of Object.entries(RWG_INITIAL_PHASE_RULES)) {
+    const { atmosphereKey, lowPressureGasTransitionK } = rule;
+    const { liquid: liquidKey, ice: iceKey } = resourcePhaseGroups[family].surfaceKeys;
     const atmosphericEntry = atmosphere[atmosphereKey] || { initialValue: 0 };
     if (!atmosphere[atmosphereKey]) atmosphere[atmosphereKey] = atmosphericEntry;
     const liquidEntry = ensureSurfaceEntry(surface, liquidKey);
@@ -379,7 +341,9 @@ function allocateCondensablePhases({
     atmosphericEntry.initialValue = 0;
     liquidEntry.initialValue = 0;
     iceEntry.initialValue = 0;
-    const phase = phaseFromTemperature(temperatureK, totalPressurePa, rule);
+    const phase = phaseFromTemperature(
+      temperatureK, totalPressurePa, terraformingParameters.phaseChange[family], lowPressureGasTransitionK
+    );
     if (phase === 'gas') {
       atmosphericEntry.initialValue = total;
     } else if (phase === 'liquid') {
@@ -1055,11 +1019,11 @@ function luminosityFromMassSolar(m) { return Math.max(0.0005, Math.min(100000, M
 function radiusFromMassSolar(m) { return Math.pow(m, 0.8); }
 function eqTempK(L, dAU, albedo = 0.3) { const base = (278 * Math.pow(L, 0.25)) / Math.sqrt(dAU); return base * Math.pow((1 - albedo) / (1 - 0.3), 0.25); }
 function equilibriumTempFromFlux(fluxWm2, albedo = 0.3) {
-  const sigma = 5.670374419e-8;
+  const sigma = terraformingParameters.physical.stefanBoltzmannConstant;
   const absorbedFlux = Math.max(0, fluxWm2) * Math.max(0, 1 - albedo);
   return absorbedFlux > 0 ? Math.pow(absorbedFlux / (4 * sigma), 0.25) : 0;
 }
-function gravityFromMassRadius(M_kg, R_km) { const G = 6.6743e-11; const R_m = R_km * 1000; return (G * M_kg) / (R_m * R_m); }
+function gravityFromMassRadius(M_kg, R_km) { const G = terraformingParameters.physical.gravitationalConstant; const R_m = R_km * 1000; return (G * M_kg) / (R_m * R_m); }
 function surfaceAreaHa(radius_km) { const area_km2 = 4 * Math.PI * radius_km * radius_km; return Math.round(area_km2 * 100); }
 function totalAtmosphereMassTons(pressureBar, radius_km, gravity_ms2) { const P = pressureBar * 1e5; const R_m = radius_km * 1000; const M_kg = (4 * Math.PI * R_m * R_m * P) / gravity_ms2; return toTons(M_kg); }
 
@@ -1076,34 +1040,9 @@ function sumInitialResourceMassKg(resourcesByKey, excludedKeys = {}) {
 const RWG_EARTH_MASS_KG = 5.972e24;
 const RWG_EARTH_RADIUS_KM = 6371;
 const RWG_JUPITER_MASS_KG = 1.898e27;
-const RWG_LIQUID_HYDROGEN_BASE_DENSITY = 71;
-const RWG_LIQUID_HYDROGEN_MAX_EFFECTIVE_DENSITY = 1140;
-const RWG_LIQUID_HYDROGEN_COMPRESSION_REFERENCE_MASS_KG = 1.2e27;
-const RWG_LIQUID_HYDROGEN_COMPRESSION_START_LOG10_KG = 20;
-const RWG_LIQUID_HYDROGEN_COMPRESSION_EXPONENT = 1.6;
 
 function sphereRadiusKmFromVolumeM3(volumeM3) {
   return volumeM3 > 0 ? Math.pow((3 * volumeM3) / (4 * Math.PI), 1 / 3) / 1000 : 0;
-}
-
-function getRwgLiquidHydrogenDensityKgM3(massKg) {
-  if (!(massKg > 0)) {
-    return RWG_LIQUID_HYDROGEN_BASE_DENSITY;
-  }
-  const logMass = Math.log10(Math.max(1, massKg));
-  if (logMass <= RWG_LIQUID_HYDROGEN_COMPRESSION_START_LOG10_KG) {
-    return RWG_LIQUID_HYDROGEN_BASE_DENSITY;
-  }
-  const referenceLog = Math.log10(RWG_LIQUID_HYDROGEN_COMPRESSION_REFERENCE_MASS_KG);
-  const denominator = Math.max(1e-9, referenceLog - RWG_LIQUID_HYDROGEN_COMPRESSION_START_LOG10_KG);
-  const progress = clamp(
-    (logMass - RWG_LIQUID_HYDROGEN_COMPRESSION_START_LOG10_KG) / denominator,
-    0,
-    1
-  );
-  return RWG_LIQUID_HYDROGEN_BASE_DENSITY + (
-    RWG_LIQUID_HYDROGEN_MAX_EFFECTIVE_DENSITY - RWG_LIQUID_HYDROGEN_BASE_DENSITY
-  ) * Math.pow(progress, RWG_LIQUID_HYDROGEN_COMPRESSION_EXPONENT);
 }
 
 function getMoltenCoreHeatFluxMax(params) {
@@ -1148,7 +1087,7 @@ function makeRogueStar(seed) {
   return base;
 }
 function makeRoguePulsarStar() {
-  const luminositySolar = ROGUE_PULSAR_FLUX_WM2 / SOLAR_FLUX_1AU_WM2;
+  const luminositySolar = ROGUE_PULSAR_FLUX_WM2 / terraformingParameters.physical.solarFluxAtEarthWm2;
   return {
     ...ROGUE_STAR_TEMPLATE,
     name: ROGUE_PULSAR_NAME,
@@ -1196,9 +1135,8 @@ function sampleOrbitAUFromFluxRange({ seed = 0, salt = 0xFEEDC0DE, star, params,
   const rng = mulberry32(baseSeed);
   const span = Math.max(0, high - low);
   const flux = low + rng() * span;
-  const SOLAR = 1361;
   const safeFlux = flux > 0 ? flux : low || 1;
-  return Math.sqrt((lum * SOLAR) / safeFlux);
+  return Math.sqrt((lum * terraformingParameters.physical.solarFluxAtEarthWm2) / safeFlux);
 }
 function averageOrbitAUFromFluxRange({ star, params, fluxKey }) {
   const ranges = params.orbit?.presets || {};
@@ -1208,9 +1146,8 @@ function averageOrbitAUFromFluxRange({ star, params, fluxKey }) {
   const low = Number.isFinite(lowRaw) ? lowRaw : 1500;
   const high = Number.isFinite(highRaw) ? highRaw : low;
   const lum = star.luminositySolar || 1;
-  const SOLAR = 1361;
   const avgFlux = Math.max(1, (low + high) * 0.5);
-  return Math.sqrt((lum * SOLAR) / avgFlux);
+  return Math.sqrt((lum * terraformingParameters.physical.solarFluxAtEarthWm2) / avgFlux);
 }
 function resolveTypeOrbitLock({ forcedType, seedBase, star, params, currentPreset, currentAU, allowMoonRecalc, moonRoll, moonConfig }) {
   const locksByType = params.orbit?.typeOrbitLocks || {};
@@ -1274,7 +1211,7 @@ function sampleJupiterLikeBulk(rng, params) {
   const planetaryMassKg = randRange(rng, planetaryMassRange[0], planetaryMassRange[1]) * RWG_EARTH_MASS_KG;
   const liquidHydrogenMassKg = randRange(rng, hydrogenMassRange[0], hydrogenMassRange[1]) * RWG_JUPITER_MASS_KG;
   const planetaryDensityKgM3 = randRange(rng, densityRange[0], densityRange[1]);
-  const liquidHydrogenDensityKgM3 = getRwgLiquidHydrogenDensityKgM3(liquidHydrogenMassKg);
+  const liquidHydrogenDensityKgM3 = getDynamicLiquidHydrogenDensity(liquidHydrogenMassKg / terraformingParameters.physical.kgPerTon);
   const basePlanetaryVolumeM3 = planetaryMassKg / planetaryDensityKgM3;
   const liquidHydrogenVolumeM3 = liquidHydrogenMassKg / liquidHydrogenDensityKgM3;
   const radius_km = sphereRadiusKmFromVolumeM3(basePlanetaryVolumeM3 + liquidHydrogenVolumeM3);
@@ -1385,7 +1322,8 @@ function buildVolatiles(archetype, temperatureK, landHa, params, atmosphere, gra
   });
 
   if (ammoniaTotal > 0) {
-    if (temperatureK < 195) {
+    // Seeded ammonia uses a whole-kelvin freezing threshold.
+    if (temperatureK < Math.round(terraformingParameters.phaseChange.ammonia.meltingPointK)) {
       surface.ammoniaIce.initialValue = ammoniaTotal;
     } else {
       surface.liquidAmmonia.initialValue = ammoniaTotal;
@@ -1400,10 +1338,6 @@ function buildVolatiles(archetype, temperatureK, landHa, params, atmosphere, gra
 function getZoneFractionsSafe(params) {
   return params.zonal.defaultZoneFractions;
 }
-function estimateCoverage(amount, zoneArea, scale = 0.0001) {
-  const resourceRatio = (scale * amount) / zoneArea; const R0 = 0.002926577381; const LINEAR_SLOPE = 50; const LOG_A = LINEAR_SLOPE * R0; const LOG_B = 1;
-  if (resourceRatio <= 0) return 0; if (resourceRatio <= R0) return LINEAR_SLOPE * resourceRatio; if (resourceRatio < 1) return LOG_A * Math.log(resourceRatio) + LOG_B; return 1;
-}
 function calculateZonalCoverageLocal(tf, zone, resourceType, params) {
   const frac = getZoneFractionsSafe(params)[zone] || 0; const zoneArea = tf.celestialParameters.surfaceArea * frac; if (zoneArea <= 0) return 0;
   const zonalSurface = tf.zonalSurface;
@@ -1411,7 +1345,7 @@ function calculateZonalCoverageLocal(tf, zone, resourceType, params) {
   const config = Object.values(defaultPlanetResources.surface)
     .find(resource => resource.zonalConfig?.keys.includes(resourceType)).zonalConfig;
   const scale = config.coverageScales?.[resourceType] ?? config.coverageScale;
-  return estimateCoverage(amount, zoneArea, scale);
+  return estimateCoverage(amount, zoneArea, scale, resourceType);
 }
 
 
@@ -1640,7 +1574,7 @@ function buildPlanetOverride({ seed, star, aAU, isMoon, forcedType, forcedHazard
   const { areaTotal } = depositsFromLandHa(landHa, params);
   const starLuminosity = Number.isFinite(star.luminositySolar) ? star.luminositySolar : 1;
   const safeAU = Number.isFinite(aAU) && aAU > 0 ? aAU : 1;
-  const solarFlux = (SOLAR_FLUX_1AU_WM2 * starLuminosity) / (safeAU * safeAU);
+  const solarFlux = (terraformingParameters.physical.solarFluxAtEarthWm2 * starLuminosity) / (safeAU * safeAU);
   const baseFlux = isRogueWorld
     ? (isRoguePulsarWorld ? ROGUE_PULSAR_FLUX_WM2 : (rogueConfig.backgroundFluxWm2 ?? solarFlux))
     : solarFlux;
@@ -1790,21 +1724,19 @@ function buildPlanetOverride({ seed, star, aAU, isMoon, forcedType, forcedHazard
   let parentBody = undefined;
   if (isMoon) {
     const gg = (function makeGasGiant(r) {
-      const Mj = 1.898e27;
       return {
-        mass: randRange(r, 0.3, 3.0) * Mj,
+        mass: randRange(r, 0.3, 3.0) * RWG_JUPITER_MASS_KG,
         radius_km: randRange(r, 30000, 80000),
         orbitRadius_km: Math.floor(randRange(r, 600000, 2500000))
       };
     })(mulberry32(seed ^ 0xFACE));
 
     const beltRng = mulberry32(seed ^ 0xB317);
-    const jupiterMassKg = 1.898e27;
     const jupiterRadiusKm = 71492;
     const saturnRefDose = 3.5;
     const jupiterRefDose = 5400;
 
-    const massMj = Math.max(0.3, gg.mass / jupiterMassKg);
+    const massMj = Math.max(0.3, gg.mass / RWG_JUPITER_MASS_KG);
     const radiusRj = Math.max(0.3, gg.radius_km / jupiterRadiusKm);
     const densityRatio = Math.max(0.2, massMj / Math.pow(radiusRj, 3));
     const compactness = clamp((densityRatio - 0.2) / 1.8, 0, 1);
@@ -2180,7 +2112,6 @@ class RwgManager extends EffectableEntity {
       if (usedPreset && usedPreset !== "auto") {
         const r = rngOrbit();
         const lum = star.luminositySolar || 1;
-        const SOLAR = 1361;
         const band = (name) => P.orbit.presets[name];
 
         let lo, hi;
@@ -2194,7 +2125,7 @@ class RwgManager extends EffectableEntity {
 
         if (lo !== undefined) {
           const flux = lo + r * (hi - lo);
-          aAU = Math.sqrt((lum * SOLAR) / flux);
+          aAU = Math.sqrt((lum * terraformingParameters.physical.solarFluxAtEarthWm2) / flux);
         }
       }
     }

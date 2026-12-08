@@ -453,20 +453,6 @@
     setPairValue(rows.h2o, computePressureKPa(atmospheric.atmosphericWater?.initialValue), { precision: 2 });
     setPairValue(rows.ch4, computePressureKPa(atmospheric.atmosphericMethane?.initialValue), { precision: 2 });
 
-    const fallbackEstimateCoverage = (amount, zoneArea, scale = 0.0001) => {
-      if (!Number.isFinite(zoneArea) || zoneArea <= 0) return 0;
-      const normalizedAmount = Math.max(0, Number(amount) || 0);
-      const resourceRatio = (scale * normalizedAmount) / zoneArea;
-      const R0 = 0.002926577381;
-      const LINEAR_SLOPE = 50;
-      const LOG_A = LINEAR_SLOPE * R0;
-      if (resourceRatio <= 0) return 0;
-      if (resourceRatio <= R0) return Math.min(1, LINEAR_SLOPE * resourceRatio);
-      if (resourceRatio < 1) return Math.min(1, LOG_A * Math.log(resourceRatio) + 1);
-      return 1;
-    };
-
-    const estimateCoverageFn = (typeof estimateCoverage === 'function') ? estimateCoverage : fallbackEstimateCoverage;
     const zones = ['tropical', 'temperate', 'polar'];
     const defaultPct = 1 / zones.length;
     const zonePercentages = {};
@@ -494,11 +480,11 @@
       const waterData = zonalWater[zone] || {};
       const waterAmount = zonalSurface.liquidWater?.[zone] ?? surfaceData.liquidWater ?? waterData.liquid ?? 0;
       const iceAmount = zonalSurface.ice?.[zone] ?? surfaceData.ice ?? waterData.ice ?? 0;
-      const waterFraction = estimateCoverageFn(waterAmount, zoneArea, 0.0001);
-      const iceFraction = estimateCoverageFn(iceAmount, zoneArea, 0.0001 * 100);
-      const lifeFraction = estimateCoverageFn(zonalSurface.biomass?.[zone] ?? surfaceData.biomass ?? 0, zoneArea, 0.0001 * 100000);
-      const hazardousLifeFraction = estimateCoverageFn(zonalSurface.hazardousBiomass?.[zone] ?? surfaceData.hazardousBiomass ?? 0, zoneArea, 0.0001 * 100000);
-      const fineSandFraction = estimateCoverageFn(zonalSurface.fineSand?.[zone] ?? surfaceData.fineSand ?? 0, zoneArea, 0.0001);
+      const waterFraction = estimateCoverage(waterAmount, zoneArea, 0.0001, 'liquidWater');
+      const iceFraction = estimateCoverage(iceAmount, zoneArea, 0.0001 * 100);
+      const lifeFraction = estimateCoverage(zonalSurface.biomass?.[zone] ?? surfaceData.biomass ?? 0, zoneArea, 0.0001 * 100000);
+      const hazardousLifeFraction = estimateCoverage(zonalSurface.hazardousBiomass?.[zone] ?? surfaceData.hazardousBiomass ?? 0, zoneArea, 0.0001 * 100000);
+      const fineSandFraction = estimateCoverage(zonalSurface.fineSand?.[zone] ?? surfaceData.fineSand ?? 0, zoneArea, 0.0001);
       waterFractions.push(Math.max(0, Math.min(1, Number(waterFraction) || 0)));
       const pctWater = (Math.max(0, Math.min(1, Number(waterFraction) || 0)) * 100);
       const pctIce = (Math.max(0, Math.min(1, Number(iceFraction) || 0)) * 100);

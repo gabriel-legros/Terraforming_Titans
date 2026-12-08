@@ -2843,7 +2843,7 @@ function createWaterBox(row) {
     let total = 0;
     for (const zone of getZones()) {
       const zoneArea = surfaceArea * getZonePercentage(zone);
-      total += estimateAmountForCoverage(targetCoverage, zoneArea);
+      total += estimateAmountForCoverage(targetCoverage, zoneArea, undefined, coverageKey);
     }
     return total;
   }

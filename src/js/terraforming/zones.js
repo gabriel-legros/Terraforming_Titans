@@ -168,14 +168,16 @@ function sphericalSegmentArea(phi1, phi2) {
     return zones.includes(zone) ? (area / normalizedTotal) : 0;
   }
 
-/**
- * Estimate fractional coverage.
- * Linear branch:  C(x) = 50 x                for 0 ≤ x ≤ R0
- * Log branch:     C(x) = A ln x + 1          for R0 < x < 1
- *   with A = 50 · R0 and R0 ≈ 0.00292658,
- * giving a C¹-smooth curve that passes through (0,0) and (1,1).
- */
-function estimateCoverage(amount, zoneArea, scale = terraformingParameters.gameplay.coverage.defaultScale) {
+const surfaceLiquidCoverageKeys = new Set(surfaceLiquidHeatCapacityConfigs.map(config => config.coverageKey));
+
+function smallPoolCoverage(resourceRatio, parameters) {
+  const { smallPoolOffset, smallPoolBreakpoint, linearSlope } = parameters;
+  const q = Math.cbrt((resourceRatio + smallPoolOffset) / (smallPoolBreakpoint + smallPoolOffset));
+  // At the breakpoint q = 1, so the multiplier is one and its derivative is zero.
+  return linearSlope * resourceRatio * ((q + 1 / q) / 2);
+}
+
+function estimateCoverage(amount, zoneArea, scale = terraformingParameters.gameplay.coverage.defaultScale, resourceKey) {
   const resourceRatio = (scale * amount) / zoneArea;
 
   const coverageParameters = terraformingParameters.gameplay.coverage;
@@ -187,6 +189,8 @@ function estimateCoverage(amount, zoneArea, scale = terraformingParameters.gamep
   let coverage;
   if (resourceRatio <= 0) {
     coverage = 0;
+  } else if (resourceRatio < coverageParameters.smallPoolBreakpoint && surfaceLiquidCoverageKeys.has(resourceKey)) {
+    coverage = smallPoolCoverage(resourceRatio, coverageParameters);
   } else if (resourceRatio <= R0) {
     // Linear segment
     coverage = LINEAR_SLOPE * resourceRatio;
@@ -200,7 +204,7 @@ function estimateCoverage(amount, zoneArea, scale = terraformingParameters.gamep
   return Math.max(0, Math.min(coverage, 1));
 }
 
-function estimateAmountForCoverage(coverage, zoneArea, scale = terraformingParameters.gameplay.coverage.defaultScale) {
+function estimateAmountForCoverage(coverage, zoneArea, scale = terraformingParameters.gameplay.coverage.defaultScale, resourceKey) {
   const clampedCoverage = Math.max(0, Math.min(coverage, 1));
   const coverageParameters = terraformingParameters.gameplay.coverage;
   const R0 = coverageParameters.curveBreakpoint;
@@ -212,6 +216,17 @@ function estimateAmountForCoverage(coverage, zoneArea, scale = terraformingParam
   let resourceRatio;
   if (clampedCoverage <= 0) {
     resourceRatio = 0;
+  } else if (clampedCoverage < LINEAR_SLOPE * coverageParameters.smallPoolBreakpoint && surfaceLiquidCoverageKeys.has(resourceKey)) {
+    // Pool coverage is monotone and at least linear, so the linear inverse bounds the search.
+    let low = 0;
+    let high = clampedCoverage / LINEAR_SLOPE;
+    for (let i = 0; i < 64; i++) {
+      const mid = (low + high) / 2;
+      if (mid === low || mid === high) break;
+      if (smallPoolCoverage(mid, coverageParameters) < clampedCoverage) low = mid;
+      else high = mid;
+    }
+    resourceRatio = (low + high) / 2;
   } else if (clampedCoverage <= linearMax) {
     resourceRatio = clampedCoverage / LINEAR_SLOPE;
   } else if (clampedCoverage < 1) {

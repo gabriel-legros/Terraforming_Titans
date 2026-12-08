@@ -29,6 +29,8 @@ global.calculateSurfaceFractions = vm.runInNewContext(
 
 // RWG resolves required physics at generation time, after ordered browser loading.
 global.defaultPlanetResources = require('../../src/js/planet-resource-parameters.js');
+global.estimateCoverage = require('../../src/js/terraforming/zones.js').estimateCoverage;
+global.getDynamicLiquidHydrogenDensity = require('../../src/js/terraforming/world-geometry.js').getDynamicLiquidHydrogenDensity;
 const physics = require('../../src/js/terraforming/physics.js');
 global.calculateAtmosphericPressure = physics.calculateAtmosphericPressure;
 global.dayNightTemperaturesModel = physics.dayNightTemperaturesModel;
