@@ -87,7 +87,7 @@ const terraformingRequirements = {
       oxygen: { min: 0, max: 200 },
       inertGas: { min: 1_000_000, max: 2_000_000 },
       hydrogen: { min: 200, max: 60000 },
-      atmosphericMethane: { min: 40_000, max: 60_000 },
+      atmosphericMethane: { min: 20_000, max: 60_000 },
     },
     liquidCoverageTarget: 0.1,
     liquidType: 'water',
