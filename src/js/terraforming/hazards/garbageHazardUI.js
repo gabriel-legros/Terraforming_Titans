@@ -46,11 +46,18 @@ function getGarbageStatusText(isCleared) {
 }
 
 function setGarbageTitleStatus(isCleared) {
-  if (!garbageHazardUICache.titleStatus) {
+  const status = garbageHazardUICache.titleStatus;
+  if (!status) {
     return;
   }
-  garbageHazardUICache.titleStatus.textContent = ` (${getGarbageStatusText(isCleared)})`;
-  garbageHazardUICache.titleStatus.className = `hazard-card__status hazard-card__status--${isCleared ? 'cleared' : 'active'}`;
+  const text = ` (${getGarbageStatusText(isCleared)})`;
+  const className = `hazard-card__status hazard-card__status--${isCleared ? 'cleared' : 'active'}`;
+  if (status.textContent !== text) {
+    status.textContent = text;
+  }
+  if (status.className !== className) {
+    status.className = className;
+  }
 }
 
 function getGarbagePenaltyLabel(key) {
@@ -505,15 +512,21 @@ function updateGarbageBar(totals) {
   garbageHazardUICache.barHazard.style.width = `${hazardPercent}%`;
 
   if (garbageHazardUICache.barSafeLabel) {
-    garbageHazardUICache.barSafeLabel.textContent = safePercent > 10
+    const text = safePercent > 10
       ? getGarbageHazardLabel('barCleared', `${formatNumeric(safePercent, 0)}% Cleared`, { value: formatNumeric(safePercent, 0) })
       : '';
+    if (garbageHazardUICache.barSafeLabel.textContent !== text) {
+      garbageHazardUICache.barSafeLabel.textContent = text;
+    }
   }
 
   if (garbageHazardUICache.barHazardLabel) {
-    garbageHazardUICache.barHazardLabel.textContent = hazardPercent > 10
+    const text = hazardPercent > 10
       ? getGarbageHazardLabel('barRemaining', `${formatNumeric(hazardPercent, 0)}% Remaining`, { value: formatNumeric(hazardPercent, 0) })
       : '';
+    if (garbageHazardUICache.barHazardLabel.textContent !== text) {
+      garbageHazardUICache.barHazardLabel.textContent = text;
+    }
   }
 
 }

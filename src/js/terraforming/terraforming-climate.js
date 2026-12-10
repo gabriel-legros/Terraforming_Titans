@@ -246,7 +246,7 @@ registerTerraformingMethods('climate', ({
     this.temperature.value = globalTrend;
   },
   applyClimateHeat(energyJ, maximumTemperatureK) {
-    if (energyJ <= 0) return 0;
+    if (energyJ <= 0 || this.celestialParameters.surfaceArea === 0) return 0;
     const heatCapacity = this.getHeatCapacity();
     const heatPerAreaJ = energyJ / this.celestialParameters.surfaceArea;
     let depositedEnergyJ = 0;
@@ -450,7 +450,7 @@ registerTerraformingMethods('climate', ({
   prepareSurfaceTemperatureProjectionContext(options = {}) {
     const groundAlbedo = this.luminosity.groundAlbedo;
     const rotationPeriodH = Math.abs(this.celestialParameters.dayNightPeriod) || 24;
-    const gSurface = this.celestialParameters.gravity || 9.81;
+    const gSurface = this.celestialParameters.gravity ?? 9.81;
     const {
       composition,
       totalMass
@@ -463,7 +463,7 @@ registerTerraformingMethods('climate', ({
     const effectiveSurfacePressureBar = suppressAtmosphere ? 0 : surfacePressureBar;
     const greenhouseModel = this.celestialParameters.greenhouseModel || {};
     const aerosolsSW = {};
-    const area_m2 = 4 * Math.PI * Math.pow((this.celestialParameters.radius || 1) * 1000, 2);
+    const area_m2 = 4 * Math.PI * Math.pow((this.celestialParameters.radius ?? 1) * 1000, 2);
     if (!suppressAtmosphere && this.resources?.atmospheric?.calciteAerosol) {
       const mass_ton = this.resources.atmospheric.calciteAerosol.value || 0;
       aerosolsSW.calcite = area_m2 > 0 ? mass_ton * 1000 / area_m2 : 0;
@@ -559,7 +559,7 @@ registerTerraformingMethods('climate', ({
     const projectionContext = options.surfaceTemperatureProjectionContext;
     const groundAlbedo = projectionContext ? projectionContext.groundAlbedo : this.luminosity.groundAlbedo;
     const rotationPeriodH = projectionContext ? projectionContext.rotationPeriodH : Math.abs(this.celestialParameters.dayNightPeriod) || 24;
-    const gSurface = projectionContext ? projectionContext.gSurface : this.celestialParameters.gravity || 9.81;
+    const gSurface = projectionContext ? projectionContext.gSurface : this.celestialParameters.gravity ?? 9.81;
     let composition = projectionContext ? projectionContext.effectiveComposition : null;
     let surfacePressurePa = projectionContext ? projectionContext.effectiveSurfacePressurePa : 0;
     if (!projectionContext) {
@@ -577,7 +577,7 @@ registerTerraformingMethods('climate', ({
     const rawGreenhouse = projectionContext ? projectionContext.rawGreenhouse : opticalDepth(effectiveComposition, effectiveSurfacePressureBar, gSurface);
     const aerosolsSW = projectionContext ? projectionContext.aerosolsSW : {};
     if (!projectionContext && !suppressAtmosphere && this.resources?.atmospheric?.calciteAerosol) {
-      const area_m2 = 4 * Math.PI * Math.pow((this.celestialParameters.radius || 1) * 1000, 2);
+      const area_m2 = 4 * Math.PI * Math.pow((this.celestialParameters.radius ?? 1) * 1000, 2);
       const mass_ton = this.resources.atmospheric.calciteAerosol.value || 0;
       aerosolsSW.calcite = area_m2 > 0 ? mass_ton * 1000 / area_m2 : 0;
     }
@@ -979,7 +979,7 @@ registerTerraformingMethods('climate', ({
 
     // Build aerosols (shortwave) columns in kg/m^2
     const aerosolsSW = {};
-    const area_m2 = 4 * Math.PI * Math.pow((this.celestialParameters.radius || 1) * 1000, 2);
+    const area_m2 = 4 * Math.PI * Math.pow((this.celestialParameters.radius ?? 1) * 1000, 2);
     if (this.resources?.atmospheric?.calciteAerosol) {
       const mass_ton = this.resources.atmospheric.calciteAerosol.value || 0;
       const column = area_m2 > 0 ? mass_ton * 1000 / area_m2 : 0; // kg/m^2
@@ -1035,7 +1035,7 @@ registerTerraformingMethods('climate', ({
   },
   _updateHeatCapacityCache() {
     const rotationPeriodH = Math.abs(this.celestialParameters.dayNightPeriod) || 24;
-    const gSurface = this.celestialParameters.gravity || 9.81;
+    const gSurface = this.celestialParameters.gravity ?? 9.81;
     const {
       totalMass
     } = this.calculateAtmosphericComposition();
@@ -1093,7 +1093,8 @@ registerTerraformingMethods('climate', ({
     const exosphereTemperatureK = estimateExosphereTemperatureK(this.luminosity.solarFlux);
     const surfaceTemperatureK = this.temperature.value;
     const totalMassKg = totalMassTons * 1000;
-    const columnMassKgPerM2 = totalMassKg / this.celestialParameters.surfaceArea;
+    const surfaceAreaM2 = this.celestialParameters.surfaceArea;
+    const columnMassKgPerM2 = surfaceAreaM2 > 0 ? totalMassKg / surfaceAreaM2 : 0;
     const temperatureK = estimateExobaseTemperatureK({
       surfaceTemperatureK,
       exosphereTemperatureK,
@@ -1104,7 +1105,7 @@ registerTerraformingMethods('climate', ({
       meanMolecularWeightGmol: meanMolecularWeight,
       temperatureK,
       gravity: this.celestialParameters.gravity,
-      surfaceAreaM2: this.celestialParameters.surfaceArea
+      surfaceAreaM2
     });
   },
   calculateTotalPressure() {
@@ -1160,7 +1161,8 @@ registerTerraformingMethods('climate', ({
     // The total power intercepted by the mirror
     const interceptedPower = solarFluxAtMirror * mirrorSurfaceArea; // W
     // Intercepted power per unit surface area of the planet
-    const powerPerUnitArea = interceptedPower / this.celestialParameters.crossSectionArea; // W/m²
+    const crossSectionArea = this.celestialParameters.crossSectionArea;
+    const powerPerUnitArea = crossSectionArea > 0 ? interceptedPower / crossSectionArea : 0; // W/m²
 
     // Return both the total intercepted power and power per unit area
     return {
@@ -1250,7 +1252,7 @@ registerTerraformingMethods('climate', ({
       const productionFactor = Number.isFinite(rawProductionFactor) ? rawProductionFactor : 1;
       const power = (lantern.powerPerBuilding || 0) * lantern.activeNumber * resourceFactor * productionFactor * assignmentFactor;
       const area = this.celestialParameters.crossSectionArea || this.celestialParameters.surfaceArea;
-      return power / area;
+      return area > 0 ? power / area : 0;
     }
     return 0;
   },

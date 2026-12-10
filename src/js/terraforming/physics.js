@@ -302,7 +302,7 @@ function getEffectiveLiquidDensity(config, liquidTon) {
 // ===== IR optical depth for greenhouse (unchanged) ==================
 function opticalDepth(comp, pBar, gSurface) {
   const pPa   = pBar * 1e5;
-  const mcolT = pPa / gSurface;  // total column mass (kg/m²)
+  const mcolT = gSurface === 0 ? 0 : pPa / gSurface;  // total column mass (kg/m²)
   let total = 0;
   const contributions = {};
 
@@ -349,7 +349,7 @@ function opticalDepth(comp, pBar, gSurface) {
 // ===== NEW: shortwave (visible) optical depth for albedo ============
 function opticalDepthSW(composition, pBar, gSurface, aerosols = {}) {
   const pPa   = pBar * 1e5;
-  const mcolT = pPa / gSurface;             // kg/m² total air column
+  const mcolT = gSurface === 0 ? 0 : pPa / gSurface;             // kg/m² total air column
 
   // --- CH4 photochemical haze from methane column mass (not IR τ) ---
   const x_ch4   = composition.ch4 || 0;     // mass fraction
@@ -571,7 +571,7 @@ function autoSlabHeatCapacity(
 
   const cpOverride = options?.airSpecificHeat;
   const cpAir = Number.isFinite(cpOverride) ? cpOverride : 850.0;
-  const columnMass = (surfacePressureBar * 1e5) / g;
+  const columnMass = g === 0 ? 0 : (surfacePressureBar * 1e5) / g;
 
   let fallbackAtmosphere = cpAir * columnMass;
   const lapse = options?.lapseFactor;

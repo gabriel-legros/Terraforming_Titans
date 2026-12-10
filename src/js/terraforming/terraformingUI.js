@@ -3695,7 +3695,7 @@ function updateLifeBox() {
     )];
     try {
       const pressureBar = terraforming.calculateTotalPressure() / 100;
-      const gSurface = terraforming.celestialParameters.gravity || 9.81;
+      const gSurface = terraforming.celestialParameters.gravity ?? 9.81;
       const composition = terraforming.calculateAtmosphericComposition().composition || {};
       const radius_km = terraforming.celestialParameters.radius || 0;
       const area_m2 = 4 * Math.PI * Math.pow(radius_km * 1000, 2);
@@ -3942,7 +3942,7 @@ function updateLifeBox() {
     try {
       const surfAlb = terraforming.luminosity.surfaceAlbedo;
       const pressureBar = (typeof terraforming.calculateTotalPressure === 'function') ? (terraforming.calculateTotalPressure() / 100) : 0;
-      const gSurface = terraforming.celestialParameters.gravity || 9.81;
+      const gSurface = terraforming.celestialParameters.gravity ?? 9.81;
       const compInfo = (typeof terraforming.calculateAtmosphericComposition === 'function') ? terraforming.calculateAtmosphericComposition() : { composition: {} };
       const composition = compInfo.composition || {};
       // Build shortwave aerosol columns (kg/m^2)

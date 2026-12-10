@@ -629,7 +629,7 @@ class RingworldTerraformingProject extends Project {
   getAutoShadeTrend(shadingStrength) {
     const groundAlbedo = terraforming.luminosity.groundAlbedo;
     const rotationPeriodH = Math.abs(terraforming.celestialParameters.dayNightPeriod) || 24;
-    const gSurface = terraforming.celestialParameters.gravity || 9.81;
+    const gSurface = terraforming.celestialParameters.gravity ?? 9.81;
     const compositionData = terraforming.calculateAtmosphericComposition();
     const composition = compositionData.composition || {};
     const surfacePressurePa = calculateAtmosphericPressure(
@@ -643,7 +643,7 @@ class RingworldTerraformingProject extends Project {
     const effectiveSurfacePressurePa = atmosphereInEffect ? surfacePressurePa : 0;
     const effectiveSurfacePressureBar = effectiveSurfacePressurePa / 1e5;
     const aerosolsSW = {};
-    const area_m2 = 4 * Math.PI * Math.pow((terraforming.celestialParameters.radius || 1) * 1000, 2);
+    const area_m2 = 4 * Math.PI * Math.pow((terraforming.celestialParameters.radius ?? 1) * 1000, 2);
     if (atmosphereInEffect) {
       const calciteAerosol = terraforming.resources.atmospheric.calciteAerosol;
       const mass_ton = calciteAerosol.value || 0;

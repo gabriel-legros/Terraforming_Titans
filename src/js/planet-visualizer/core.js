@@ -1040,7 +1040,7 @@
       if (!this.elements.container) return;
       const w = this.elements.container.clientWidth;
       const h = this.elements.container.clientHeight;
-      if (w === 0 || h === 0) return;
+      if (w === 0 || h === 0 || (w === this.width && h === this.height)) return;
       this.width = w;
       this.height = h;
       this.camera.aspect = w / h;
