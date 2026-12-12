@@ -1916,9 +1916,7 @@ class Building extends EffectableEntity {
   consume(accumulatedChanges, deltaTime, accumulatedSpecialChanges) {
     const effectiveConsumptionMultiplier = this.getEffectiveConsumptionMultiplier() * this.getEffectiveThroughputMultiplier();
     const effectiveProductionMultiplier = this.getEffectiveProductionMultiplier() * this.getEffectiveThroughputMultiplier();
-    const displayProductivity = this.ignoreResourceForProductivityResourceDisplay
-      ? this.displayProductivity
-      : this.productivity;
+    const capacityResources = this.ignoreResourceForProductivityResourceDisplay;
 
     this.currentConsumption = {}; // Reset current consumption
     this.currentFactoryHeatConsumption = null;
@@ -1935,6 +1933,9 @@ class Building extends EffectableEntity {
         // Use PRODUCTION multipliers for reversal (boosts that normally increase output should increase reverse consumption)
         const baseConsumption = this.activeNumber * prodPerSec * this.getEffectiveResourceProductionMultiplier(target.category, target.resource);
         const scaled = baseConsumption * this.productivity * (deltaTime / 1000) * effectiveProductionMultiplier;
+        const displayProductivity = capacityResources?.[target.category]?.[target.resource]
+          ? this.displayProductivity
+          : this.productivity;
         const displayScaled = baseConsumption * displayProductivity * (deltaTime / 1000) * effectiveProductionMultiplier;
 
         // Track in currentConsumption and rates
@@ -1961,6 +1962,7 @@ class Building extends EffectableEntity {
     // Calculate consumption and accumulate changes
     const consumption = this.getConsumption();
     for (const category in consumption) {
+      const capacityResourcesInCategory = capacityResources?.[category];
       if (!this.currentConsumption[category]) {
         this.currentConsumption[category] = {};
       }
@@ -1970,7 +1972,9 @@ class Building extends EffectableEntity {
         const baseConsumption = this.activeNumber * amount * effectiveConsumptionMultiplier * this.getEffectiveResourceConsumptionMultiplier(category, resource);
         const productFactor = ignoreProductivity ? 1 : this.productivity;
         const scaledConsumption = baseConsumption * productFactor * (deltaTime / 1000);
-        const displayFactor = ignoreProductivity ? 1 : displayProductivity;
+        const displayFactor = !ignoreProductivity && capacityResourcesInCategory?.[resource]
+          ? this.displayProductivity
+          : productFactor;
         const displayConsumption = baseConsumption * displayFactor * (deltaTime / 1000);
 
         // Track actual consumption in the building
@@ -2035,7 +2039,7 @@ class Building extends EffectableEntity {
   applyMaintenance(accumulatedChanges, accumulatedMaintenance, deltaTime, pendingMaintenanceConversions = {}) {
     this.maintenanceCost = this.calculateMaintenanceCost();
     this.currentMaintenance = {}; // Reset current maintenance
-    const displayProductivity = this.ignoreResourceForProductivityResourceDisplay
+    const displayProductivity = this.category !== 'waste' && this.ignoreResourceForProductivityResourceDisplay
       ? this.displayProductivity
       : this.productivity;
 
