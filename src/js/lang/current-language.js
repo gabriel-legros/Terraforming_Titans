@@ -231,6 +231,7 @@ setLanguageData({
         vanadophore: 'Vanadophore',
         yggies: 'Yggie',
         shiivert: 'Shiivert',
+        vitrari: 'Vitrari',
         random: 'Random',
         tooltip: 'Completing terraforming for a non-Human and non-Gabbagian dominion grants alien artifacts and a permanent bonus once per dominion. Artifact rewards increase with each new dominion: 2000, 4000, 6000, and so on. See each Dominion page for its bonus.',
       },
@@ -361,7 +362,8 @@ setLanguageData({
           shrilek: 'Underground Land Expansion can go twice as deep, doubling the amount of underground land it can add.',
           vanadophore: 'Aerostats support 20% more non-workers buildings.',
           yggies: 'Biodomes produce and consume twice as much and generate life-design points twice as fast.',
-          shiivert: 'Radioactive waste increases android worker efficiency linearly, up to x2 at 10 tons per android. Waste is not consumed.'
+          shiivert: 'Radioactive waste increases android worker efficiency linearly, up to x2 at 10 tons per android. Waste is not consumed.',
+          vitrari: 'Halves the extra maintenance caused by high temperatures on every world, including the penalty at the aerostat floor.'
         },
         aboutTitle: 'About',
         aboutBody: [
@@ -3610,6 +3612,7 @@ setLanguageData({
             noPenalty: 'Temperature maintenance penalty: no penalty at or below {threshold}{unit}, +1% maintenance per degree above that, then exponential growth beginning at {exponentialThreshold}{unit}.',
             aboveThreshold: 'Above {exponentialThreshold}{unit}, the multiplier doubles every 100 {doublingUnit}, capped at 1B.',
             mitigationFloor: 'This penalty can be mitigated by aerostats, but has a floor determined by a dry-adiabatic 1 atm temperature model.',
+            vitrari: 'Reduced by 50% from the Vitrari reward.',
             currentEstimate: 'Current 1 atm estimate: {pressure} kPa surface pressure, {altitude} altitude, {temperature}{unit}, maintenance floor x{penalty}.',
             noImmuneBuildings: 'No buildings are immune to this penalty.',
             immuneBuildings: 'Buildings immune to this effect: {names}.',
@@ -3696,10 +3699,12 @@ setLanguageData({
             'Surface distribution:',
           ].join('\n'),
           zoneDistribution: '- {label}: {percent}%',
+          partialMeltIntro: 'Vitrari reefs grow along the boundary between crystals and molten silicates. The melt estimate uses mean temperature. Growth peaks at 50% melt and stops at 0% or 100%. Aim for 40–60% globally and complete the Mantle Bellows to sustain circulation.\n\nSurface distribution:',
           labels: {
             region: 'Region',
             coverage: 'Coverage (%)',
             photoMultiplier: 'Photo Mult (%)',
+            silicateMelt: 'Silicate melt (%)',
             thermodynamicsFlux: 'Life Thermodynamics Flux',
           },
           thermodynamicsFluxTooltip: 'Solar energy stored as chemical energy by natural surface-life growth during the latest tick. Negative values represent cooling. Growth in each zone can absorb at most {percent}% of its surface solar flux averaged over the zone, including curvature and night, and this cooling changes that zone\'s temperature trend.',
@@ -6553,6 +6558,10 @@ setLanguageData({
         name: 'Planetary Swampification',
         description: 'Shiivert biomass lives underground but requires nutrients from above swampland.  Seed managed wetlands with water, methane-derived organic substrate and ammonia nutrients.  Resetting recovers all reserved land.',
       },
+      mantleBellows: {
+        name: 'Mantle Bellows',
+        description: 'The Vitrari reefs require molten currents to breathe.  This projects sinks wells and line the channels between them with ceramics. Induction pumps start a convection loop that carries iron-rich melt through Vitrari reefs and draws spent slag back down.  Costs scale with surface area.',
+      },
       oreSpaceMining: {
         name: 'Metal Asteroid Mining',
         description: 'Use your spaceships to mine asteroids for metal. The first 100 spaceship assignments reduce the duration, every spaceship assignment afterward provides a multiplier. Without a space elevator, the metal cost per ship reduces the metal returned.',
@@ -6961,14 +6970,15 @@ setLanguageData({
         displayName: 'Shiivert',
         lore: [
           'The Shiivert are a carbon-water lifeform that most closely resembles fungi. They evolved within vast underground cave networks on a homeworld that, from the outside, most resembles a swamp.',
-          'Unlike most organisms, the Shiivert do not rely on photosynthesis for growth. Instead, they feed on radioactive material. They surround and absorb radioactive rocks, retaining them as cores. Limited by the availability of these materials, they developed by excavating tunnels in search of more.',
-          'For a long time, the Cewinsii did not even know the Shiivert existed, allowing them to grow in peace. Unfortunately, when they were finally discovered, they were found to be very tasty to a Cewinsii. The Empire recognized their technological potential and quickly established farming operations.',
+          'The Shiivert grow around tiny cores of radioactive material. Energy from radioactive decay lets them combine methane from the swamps with carbon dioxide to build new tissue in complete darkness. Their search for fresh cores carved the first tunnels between caves.',
+          'When a Shiivert dies, its tissues release water, methane and carbon dioxide. The core stays buried in the tunnel floor.',
+          'For a long time, the Cewinsii did not even know the Shiivert existed, allowing them to grow in peace. Unfortunately, when they were finally discovered, they were found to be very tasty to a Cewinsii. The Empire recognized their potential and quickly established farming operations.',
           'The Shiivert have had enough of being served as food.',
         ].join('\n\n'),
         lifeDesign: {
           processes: {
             radiolyticMycosynthesis: {
-              displayName: 'Radiolytic Methanogenesis',
+              displayName: 'Radiotrophic Methanotrophy',
             },
           },
         },
@@ -6976,6 +6986,28 @@ setLanguageData({
           planetarySwampification: {
             label: 'Planetary Swampification',
             targetText: 'Complete Planetary Swampification project.',
+          },
+        },
+      },
+      vitrari: {
+        displayName: 'Vitrari',
+        lore: [
+          'The Vitrari is a silicate-metallic lifeform that lives in reefs of molten worlds.  They evolved due to the rich chemistry make-up of their world and the interaction between molten currents and rocky formations.',
+          'As a complex reef structure, a Vitrari singular can extend for hundreds of meters.  Their lives are long and are usually only interrupted by some sort of accident.',
+          'Likely because no large warp gate is present in their home system, the Cewinsii never discovered the Vitrari.  On the opposite, the Vitrari, after developing radio technology, discovered the Cewinsii first.  Following careful remote study, they chose to remain hidden.',
+          'They made contact with the UHF after the end of the Great Imperial Civil War, offering peaceful integration and cooperation.'
+        ].join('\n\n'),
+        lifeDesign: {
+          processes: {
+            ferrosilicateRespiration: {
+              displayName: 'Ferrosilicate Respiration',
+            },
+          },
+        },
+        otherRequirements: {
+          mantleBellows: {
+            label: 'Mantle Bellows',
+            targetText: 'Sustain molten currents worldwide.',
           },
         },
       },

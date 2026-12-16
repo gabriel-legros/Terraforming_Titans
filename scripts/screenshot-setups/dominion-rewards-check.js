@@ -238,11 +238,11 @@ travelRewardWorld('mars');
 
 // Exercise the random-world travel route and a different active dominion too.
 spaceManager.setRwgLock('mars', true);
+rwgManager.unlockFeature('dominions');
+rwgManager.unlockDominion('ammonia');
 const randomWorld = generateRandomPlanet('dominion-rewards-regression', {
-  target: 'planet', type: 'mars-like', orbitPreset: 'hz-mid', hazards: []
+  target: 'planet', type: 'mars-like', orbitPreset: 'hz-mid', hazards: [], dominionId: 'ammonia'
 });
-rwgSelectedDominion = 'ammonia';
-applyDominionSelection(randomWorld);
 const oldRandomWorld = terraforming;
 assertReward(spaceManager.travelToRandomWorld(randomWorld, randomWorld.seedString), 'Random-world travel succeeds');
 assertReward(terraforming !== oldRandomWorld && terraforming.requirementId === 'ammonia',

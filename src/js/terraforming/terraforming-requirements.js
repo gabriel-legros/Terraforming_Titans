@@ -859,21 +859,108 @@ const terraformingRequirements = {
             growth: {
               usesLuminosity: false,
               perBiomass: {
-                surface: { biomass: 1, liquidWater: -1.5 },
-                globalSurface: { radioactiveWaste: -0.05, rocks: 1.55 },
+                // CO2 + CH4 → 2 CH2O supplies the 30% organic fraction.
+                surface: { biomass: 1, liquidWater: -0.65 },
+                globalSurface: { radioactiveWaste: -0.05 },
                 atmospheric: {
-                  carbonDioxide: -1.4666666666666666,
-                  atmosphericMethane: 0.4666666666666667,
+                  carbonDioxide: -0.22,
+                  atmosphericMethane: -0.08,
                 },
+              },
+            },
+            decay: {
+              recycleOverflow: true,
+              perBiomass: {
+                surface: { biomass: -1, liquidWater: 0.65 },
+                atmospheric: { carbonDioxide: 0.22, atmosphericMethane: 0.08 },
+                buried: { radioactiveWaste: 0.05 },
+              },
+            },
+          },
+        },
+      },
+      attributeMaxUpgrades: {
+        minTemperatureTolerance: 60,
+        maxTemperatureTolerance: 40,
+        optimalGrowthTemperature: 15,
+        growthTemperatureTolerance: 40,
+        photosynthesisEfficiency: 500,
+        radiationTolerance: 100,
+        invasiveness: 50,
+        spaceEfficiency: 100,
+        geologicalBurial: 50,
+        bioworkforce: 100,
+        bioships: 1000,
+      },
+    },
+  },
+  vitrari: {
+    id: 'vitrari',
+    displayName: '',
+    lore: '',
+    dominionUnlock: { type: 'fullyControlledSectors', minimum: 127 }, // All sectors in the Milky Way.
+    // The central 40–60% melt band leaves both flowing channels and solid anchors.
+    temperatureRangeK: { min: 1093.15, max: 1153.15 },
+    luminosityRange: { min: 0, max: 1_000_000_000 },
+    ignoresLuminosity: true,
+    totalPressureRangeKPa: { min: 300, max: 600 },
+    gasTargetsPa: {
+      inertGas: { min: 250_000, max: 500_000 },
+      carbonDioxide: { min: 50_000, max: 100_000 },
+      oxygen: { min: 200, max: 2_000 },
+      atmosphericWater: { min: 0, max: 100 },
+    },
+    milestoneResourceTarget: {
+      category: 'atmospheric',
+      resourceId: 'inertGas',
+      textPrefix: 'nitrogen',
+    },
+    liquidCoverageTargets: [],
+    lifeCoverageTarget: 0,
+    lifeBiomassDensityTargetTPerM2: 0.05,
+    magnetosphereThreshold: 100,
+    requireHazardClearance: true,
+    appliedEffects: [
+      { target: 'project', targetId: 'mantleBellows', type: 'enable' },
+    ],
+    otherRequirements: [
+      { type: 'projectCompletion', projectId: 'mantleBellows', label: '', targetText: '' },
+    ],
+    lifeDesign: {
+      maximumSolarFluxFraction: 0,
+      ignoresLifeThermodynamics: true,
+      survivalTemperatureRangeK: { min: 1043.15, max: 1203.15 },
+      requiresPartialMelt: true,
+      optimalGrowthTemperatureBaseK: 1123.15,
+      naturalBiomassDecayMultiplier: 1,
+      growthTemperatureToleranceBaseC: 25,
+      growthTemperatureTolerancePerPointC: 0.5,
+      photosynthesisRatePerPoint: 0.00005,
+      bioworkersPerBiomassPerPoint: 0.00004,
+      baseMaxBiomassDensityTPerM2: 0.15,
+      radiationToleranceThresholdPoints: 100,
+      minimumBiomassDecayRateTPerS: 1,
+      requiresLiquidWaterForGrowth: false,
+      metabolism: {
+        primaryProcessId: 'ferrosilicateRespiration',
+        processes: {
+          ferrosilicateRespiration: {
+            id: 'ferrosilicateRespiration',
+            displayName: '',
+            growth: {
+              usesLuminosity: false,
+              perBiomass: {
+                surface: { biomass: 1 },
+                // 2 Fe + O2 → 2 FeO, incorporated into a silica lattice.
+                colony: { silicon: -0.82, metal: -0.14 },
+                atmospheric: { oxygen: -0.04 },
               },
             },
             decay: {
               perBiomass: {
                 surface: { biomass: -1 },
-                atmospheric: {
-                  atmosphericMethane: 0.4,
-                  carbonDioxide: 0.6,
-                },
+                globalSurface: { junk: 0.86, scrapMetal: 0.14 },
+                atmospheric: {},
               },
             },
           },

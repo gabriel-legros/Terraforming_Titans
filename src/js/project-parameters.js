@@ -632,6 +632,31 @@ const projectParameters = {
       geometricLandCostScalingBaseline: 10_000_000_000
     }
   },
+  mantleBellows: {
+    type: 'Project',
+    name: '',
+    category: 'infrastructure',
+    // Per hectare: refractory channels, well casings, induction pumps and startup heat.
+    // 5 GW-days supplies 432 TJ, enough to heat and fuse ~200,000 t of lining.
+    cost: {
+      colony: {
+        silicon: 200_000,
+        metal: 50_000,
+        superalloys: 10_000,
+        components: 2_000,
+        superconductors: 500,
+        energy: 5_000_000_000,
+      },
+    },
+    duration: 900_000,
+    description: '',
+    repeatable: false,
+    unlocked: false,
+    automationRequiresEverEnabled: true,
+    attributes: {
+      geometricLandCostScalingBaseline: 1,
+    },
+  },
   shrilekHydrocarbonReserves: {
     type: 'Project',
     name: '',

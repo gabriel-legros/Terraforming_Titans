@@ -22,6 +22,13 @@ function resolveLandReservationInitialLand(terraformingState, landResource) {
   return resolveWorldGeometricLand(terraformingState, landResource);
 }
 
+function getSilicateMeltFraction(temperatureK) {
+  if (!Number.isFinite(temperatureK) || temperatureK >= MOLTEN_WORLD_FULL_RESERVATION_TEMPERATURE_K) return 1;
+  if (temperatureK <= MOLTEN_WORLD_CLEAR_RESERVATION_TEMPERATURE_K) return 0;
+  return (temperatureK - MOLTEN_WORLD_CLEAR_RESERVATION_TEMPERATURE_K)
+    / (MOLTEN_WORLD_FULL_RESERVATION_TEMPERATURE_K - MOLTEN_WORLD_CLEAR_RESERVATION_TEMPERATURE_K);
+}
+
 function getGeologicalHeatLandReservationShares(terraformingState = terraforming) {
   const activeTerraforming = terraformingState;
   const baseFlux = getRetainedCoreHeatFluxWm2(activeTerraforming, currentPlanetParameters);
@@ -30,17 +37,7 @@ function getGeologicalHeatLandReservationShares(terraformingState = terraforming
     return { coreHeatFlux: 0, fusionFlux: 0 };
   }
 
-  const temperature = activeTerraforming?.temperature?.value;
-  let temperatureShare = 1;
-  if (Number.isFinite(temperature)) {
-    if (temperature <= MOLTEN_WORLD_CLEAR_RESERVATION_TEMPERATURE_K) {
-      temperatureShare = 0;
-    } else if (temperature < MOLTEN_WORLD_FULL_RESERVATION_TEMPERATURE_K) {
-      temperatureShare =
-        (temperature - MOLTEN_WORLD_CLEAR_RESERVATION_TEMPERATURE_K)
-        / (MOLTEN_WORLD_FULL_RESERVATION_TEMPERATURE_K - MOLTEN_WORLD_CLEAR_RESERVATION_TEMPERATURE_K);
-    }
-  }
+  const temperatureShare = getSilicateMeltFraction(activeTerraforming?.temperature?.value);
 
   const artificialCrust = projectManager?.projects?.artificialCrust;
   const crustCompletion = artificialCrust?.isCompleted

@@ -81,8 +81,9 @@ registerTerraformingMethods('effects', ({
       equatorialGravity
     });
   },
-  calculateMaintenancePenalty() {
-    return calculateMaintenancePenaltyForTemperature(this.temperature.value);
+  calculateMaintenancePenalty(temperatureK = this.temperature.value) {
+    const surcharge = calculateMaintenancePenaltyForTemperature(temperatureK) - 1;
+    return 1 + surcharge * this.getActiveEffectMultiplier('temperatureMaintenancePenaltyMultiplier');
   },
   calculateOneAtmMaintenanceFloor() {
     const surfacePressureKPa = this.calculateTotalPressure();
@@ -99,7 +100,7 @@ registerTerraformingMethods('effects', ({
     }
     if (surfacePressureKPa < KPA_PER_ATM) {
       result.temperatureK = this.temperature.value;
-      result.penalty = calculateMaintenancePenaltyForTemperature(this.temperature.value);
+      result.penalty = this.calculateMaintenancePenalty();
       return result;
     }
     const atmospheric = this.resources?.atmospheric;
@@ -132,7 +133,7 @@ registerTerraformingMethods('effects', ({
         result.gravity *= Math.pow(surfaceRadiusKm / result.radiusKm, 2);
       }
     }
-    result.penalty = calculateMaintenancePenaltyForTemperature(temperatureK);
+    result.penalty = this.calculateMaintenancePenalty(temperatureK);
     return result;
   },
   getFactoryTemperatureMaintenancePenaltyReduction() {

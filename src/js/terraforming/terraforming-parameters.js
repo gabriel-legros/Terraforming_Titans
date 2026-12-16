@@ -201,7 +201,8 @@ var terraformingParameters = {
     },
     planetaryImportDensityKgM3: {
       metal: 7800,
-      silicon: 2650
+      silicon: 2650,
+      radioactiveWaste: 10000
     },
     stellarEvolution: {
       jupiterMassKg: 1.89813e27,
@@ -244,7 +245,8 @@ var terraformingParameters = {
       resourceElementFractions: {
         material: {
           metal: { iron: 1 },
-          silicon: { silicon: 1 }
+          silicon: { silicon: 1 },
+          radioactiveWaste: { uranium: 1 }
         },
         surface: {
           liquidWater: { hydrogen: 2.01588 / 18.01528, oxygen: 15.9994 / 18.01528 },
@@ -600,7 +602,8 @@ var terraformingParameters = {
       shrilek: [{ target: 'project', targetId: 'undergroundExpansion', type: 'undergroundDepthMultiplier', value: 2 }],
       vanadophore: [{ target: 'colony', targetId: 'aerostat_colony', type: 'aerostatSupportMultiplier', value: 1.2 }],
       yggies: [{ target: 'building', targetId: 'biodome', type: 'biodomeEffectivenessMultiplier', value: 2 }],
-      shiivert: [{ target: 'population', type: 'androidWasteWorkerBonus', value: 1, tonsPerAndroid: 10 }]
+      shiivert: [{ target: 'population', type: 'androidWasteWorkerBonus', value: 1, tonsPerAndroid: 10 }],
+      vitrari: [{ target: 'terraforming', type: 'temperatureMaintenancePenaltyMultiplier', value: 0.5 }]
     },
     neutronStarMerging: {
       neutronStars: 1_000_000_000,
