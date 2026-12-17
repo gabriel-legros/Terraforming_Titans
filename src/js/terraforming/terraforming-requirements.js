@@ -839,7 +839,7 @@ const terraformingRequirements = {
       maximumSolarFluxFraction: 0,
       ignoresLifeThermodynamics: true,
       survivalTemperatureRangeK: { min: 273.15, max: 313.15 },
-      optimalGrowthTemperatureBaseK: 293.15,
+      optimalGrowthTemperatureBaseK: 308.15,
       naturalBiomassDecayMultiplier: 1,
       growthTemperatureToleranceBaseC: 2,
       growthTemperatureTolerancePerPointC: 0.6,
