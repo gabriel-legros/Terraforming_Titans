@@ -1018,8 +1018,12 @@ function initializeRandomWorldUI() {
       if (seedInput.includes('|')) {
         const { seed, options } = decodeSeedOptions(seedInput);
         if (targetSel) targetSel.value = options.target;
-        if (orbitSel) orbitSel.value = options.orbitPreset;
         if (typeSel) typeSel.value = options.type;
+        refreshOrbitSelectState(rwgManager);
+        orbitSel.value = options.orbitPreset;
+        if (!orbitSel.value || orbitSel.selectedOptions[0].disabled) {
+          orbitSel.value = options.type === 'rogue' ? 'rogue' : 'auto';
+        }
         const requestedDynamicMass = options.dynamicMass === null
           ? (rwgDynamicMassEl?.checked === true)
           : options.dynamicMass === true;

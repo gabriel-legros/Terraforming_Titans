@@ -1149,25 +1149,26 @@ function averageOrbitAUFromFluxRange({ star, params, fluxKey }) {
   const avgFlux = Math.max(1, (low + high) * 0.5);
   return Math.sqrt((lum * terraformingParameters.physical.solarFluxAtEarthWm2) / avgFlux);
 }
-function resolveTypeOrbitLock({ forcedType, seedBase, star, params, currentPreset, currentAU, allowMoonRecalc, moonRoll, moonConfig }) {
+function getTypeOrbitOptions(forcedType, params, availableOrbits) {
   const locksByType = params.orbit?.typeOrbitLocks || {};
   const rawEntry = locksByType[forcedType];
   const normalizedEntry = Array.isArray(rawEntry) ? { presets: rawEntry } : rawEntry || {};
   const presetList = Array.isArray(normalizedEntry.presets) ? normalizedEntry.presets.filter(Boolean) : [];
   const excludedPresets = Array.isArray(normalizedEntry.excludedPresets) ? normalizedEntry.excludedPresets.filter(Boolean) : [];
   const allowedPresets = (presetList.length ? presetList : Object.keys(ORBIT_PRESET_TO_FLUX_KEY))
-    .filter((preset) => !excludedPresets.includes(preset));
-  const presetSalt = normalizedEntry.presetSalt ?? 0x07734;
+    .filter((preset) => availableOrbits.includes(preset) && !excludedPresets.includes(preset));
+  return { ...normalizedEntry, allowedPresets };
+}
+function resolveTypeOrbitLock({ orbitOptions, seedBase, star, params, currentPreset, currentAU, allowMoonRecalc, moonRoll, moonConfig }) {
+  const { allowedPresets, presetSalt = 0x07734, seedSalt = 0xFEEDC0DE, fluxRangeKey } = orbitOptions;
   const pickSeed = ((seedBase >>> 0) ^ (presetSalt >>> 0)) >>> 0;
   const rng = mulberry32(pickSeed);
   let presetAfterLock = currentPreset;
   if (!allowedPresets.includes(presetAfterLock) && allowedPresets.length) {
     presetAfterLock = allowedPresets[Math.floor(rng() * allowedPresets.length)];
   }
-  const fluxKeyOverride = normalizedEntry.fluxRangeKey;
-  const fluxKey = fluxKeyOverride || fluxRangeKeyForPreset(presetAfterLock);
-  const orbitSalt = normalizedEntry.seedSalt ?? 0xFEEDC0DE;
-  const forcedAU = fluxKey ? sampleOrbitAUFromFluxRange({ seed: seedBase, salt: orbitSalt, star, params, fluxKey }) : undefined;
+  const fluxKey = fluxRangeKey || fluxRangeKeyForPreset(presetAfterLock);
+  const forcedAU = fluxKey ? sampleOrbitAUFromFluxRange({ seed: seedBase, salt: seedSalt, star, params, fluxKey }) : undefined;
   let finalAU = currentAU;
   let orbitAdjusted = presetAfterLock !== currentPreset;
   if (Number.isFinite(forcedAU)) {
@@ -2095,17 +2096,17 @@ class RwgManager extends EffectableEntity {
 
     // Orbit preset & aAU — single orbit RNG stream
     const rngOrbit = mulberry32(S ^ 0xF00D);
+    const unlockedOrbits = this.getAvailableOrbits().filter(o => !opts.lockedOrbits?.includes(o));
+    const requestedOrbits = opts.availableOrbits?.filter(o => unlockedOrbits.includes(o));
+    const availableOrbits = requestedOrbits?.length ? requestedOrbits : unlockedOrbits;
     let aAU = opts.aAU;
     let usedPreset = opts.orbitPreset;
     if ((!usedPreset || usedPreset === "auto") && seedAnn?.orbitPreset) usedPreset = seedAnn.orbitPreset;
 
     if (aAU === undefined) {
       // (1) Choose the preset using rngOrbit
-      if (!usedPreset || usedPreset === "auto") {
-        let candidates = Array.isArray(opts.availableOrbits) ? opts.availableOrbits.slice() : this.getAvailableOrbits();
-        if (Array.isArray(opts.lockedOrbits)) candidates = candidates.filter(o => !opts.lockedOrbits.includes(o));
-        candidates = candidates.filter(Boolean);
-        if (candidates.length > 0) usedPreset = candidates[Math.floor(rngOrbit() * candidates.length)];
+      if ((!usedPreset || usedPreset === "auto") && availableOrbits.length) {
+        usedPreset = availableOrbits[Math.floor(rngOrbit() * availableOrbits.length)];
       }
 
       // (2) Draw r from the same rngOrbit and place orbit by flux band
@@ -2146,12 +2147,14 @@ class RwgManager extends EffectableEntity {
     // Type — derived
     let forcedType = opts.archetype || opts.type; if ((!forcedType || forcedType === "auto") && seedAnn?.type) { forcedType = seedAnn.type; }
     forcedType = normalizeRwgArchetype(forcedType);
-    if (!forcedType || forcedType === "auto") {
+    const supportsOrbit = type => type === 'rogue' || getTypeOrbitOptions(type, P, availableOrbits).allowedPresets.length > 0;
+    if (!forcedType || forcedType === "auto" || !supportsOrbit(forcedType)) {
       const rngType = mulberry32(S ^ 0xC0FFEE);
       const hasExplicitAvailableTypes = Array.isArray(opts.availableTypes);
       let candidates = hasExplicitAvailableTypes ? opts.availableTypes.slice() : this.getAvailableTypes(isMoon);
       if (Array.isArray(opts.lockedTypes)) candidates = candidates.filter((c) => !opts.lockedTypes.includes(c));
-      if (candidates.length === 0) candidates = this.getAvailableTypes(isMoon);
+      candidates = candidates.filter(supportsOrbit);
+      if (candidates.length === 0) candidates = this.getAvailableTypes(isMoon).filter(supportsOrbit);
       if (!hasExplicitAvailableTypes) {
         const autoCandidates = candidates.filter((c) => c !== "chthonian" && c !== "jupiter-like");
         if (autoCandidates.length) candidates = autoCandidates;
@@ -2169,7 +2172,7 @@ class RwgManager extends EffectableEntity {
       star = roguePulsarStar ? makeRoguePulsarStar() : makeRogueStar(S);
     } else {
       const lockResult = resolveTypeOrbitLock({
-        forcedType,
+        orbitOptions: getTypeOrbitOptions(forcedType, P, availableOrbits),
         seedBase: S,
         star,
         params: P,
@@ -2223,18 +2226,19 @@ class RwgManager extends EffectableEntity {
     const { seedInt: S } = parseSeedSpec(seed);
     const rng = mulberry32(S); const star = generateStar(S, P); const n = planetCount ?? Math.floor(randRange(rng, 3, 9)); const planets = [];
     const moonConfig = P.orbit.moonChance;
+    const availableOrbits = this.getAvailableOrbits();
     for (let i = 0; i < n; i++) {
       let aAU = sampleOrbitAU(rng, i, P);
       const moonRoll = rng();
       let isMoon = aAU > moonConfig.thresholdAU && moonRoll < moonConfig.chance;
       const typePick = mulberry32(S ^ (0xC0FFEE ^ (i + 1)))();
-      const typeList = this.getAvailableTypes(isMoon);
+      const typeList = this.getAvailableTypes(isMoon).filter(type => getTypeOrbitOptions(type, P, availableOrbits).allowedPresets.length);
       const autoTypes = typeList.filter((t) => t !== "chthonian" && t !== "jupiter-like");
       const types = autoTypes.length ? autoTypes : typeList;
       const forcedType = types[Math.floor(typePick * types.length)] || "mars-like";
       const planetSeed = S ^ ((i + 1) * 0x9e37);
       const lockResult = resolveTypeOrbitLock({
-        forcedType,
+        orbitOptions: getTypeOrbitOptions(forcedType, P, availableOrbits),
         seedBase: planetSeed,
         star,
         params: P,
