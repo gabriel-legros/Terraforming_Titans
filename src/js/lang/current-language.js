@@ -6484,7 +6484,7 @@ setLanguageData({
       },
       trashIncinerator: {
         name: 'Trash Incinerator',
-        description: 'Burns trash using oxygen to produce carbon dioxide.  Suitable for trash and hazardous biomass.  Not suitable for friendly biomass and the companion satellite.',
+        description: 'Burns trash or hazardous biomass using oxygen to produce carbon dioxide and water vapor.  Not suitable for friendly biomass and the companion satellite.',
         recipes: {
           trash: { shortName: 'Trash' },
           hazardousBiomass: { shortName: 'Hazardous Biomass' },
@@ -6500,7 +6500,7 @@ setLanguageData({
       },
       radioactiveRecycler: {
         name: 'Radioactive Recycler',
-        description: 'Processes radioactive waste with android labor to recover metal.  The androids are lost in the process.',
+        description: 'Recovers metal from radioactive waste.  The androids destroyed in the process leave behind scrap metal and junk.',
       },
       laserCannon: {
         name: 'Laser Cannon',
