@@ -960,12 +960,13 @@ class FollowersManager extends EffectableEntity {
       worlds
       * this.getApostlesOrbitalsMultiplier()
       * this.getActiveEffectMultiplier('availableOrbitalsMultiplier')
+      * gameSettings.orbitalCountMultiplier
     );
     const available = boosted > 0 ? boosted : 0;
     if (!gameSettings.orbitalCap) {
       return available;
     }
-    const landCap = Math.floor(resources.surface.land.value);
+    const landCap = Math.floor(resources.surface.land.value * gameSettings.orbitalCapMultiplier);
     return Math.min(available, Math.max(0, landCap));
   }
 

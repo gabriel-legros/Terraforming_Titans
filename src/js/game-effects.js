@@ -36,6 +36,8 @@ const DIFFICULTY_SETTING_DEFINITIONS = {
   galaxyThreatScalingMultiplier: { min: 0 },
   invasionMultiplier: { min: 0 },
   artificialWorldConstructionTimeMultiplier: { min: 0.0001 },
+  orbitalCountMultiplier: { min: 0 },
+  orbitalCapMultiplier: { min: 0 },
   rwgRewardsCap: { min: 0, nullable: true, integer: true },
   rwgEffectEffectiveness: { min: 0 },
   workersPerAndroid: { min: 0 },
