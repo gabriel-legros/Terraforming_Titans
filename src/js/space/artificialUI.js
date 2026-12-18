@@ -2288,14 +2288,6 @@ function toggleArtificialTabVisibility(isEnabled) {
   }
 }
 
-function getRadiusValue() {
-  if (!artificialUICache.radiusRange) return 1;
-  if (artificialRadiusEditing || document.activeElement === artificialUICache.radiusInput) {
-    return clampRadiusValue(parseFloat(artificialUICache.radiusInput.value) || 1);
-  }
-  return clampRadiusValue(parseFloat(artificialUICache.radiusRange.value) || 1);
-}
-
 function getRingOrbitRadiusAUValue() {
   if (!artificialUICache.ringOrbitRange) return 0.1;
   if (artificialRingOrbitEditing || document.activeElement === artificialUICache.ringOrbitInput) {
@@ -2657,7 +2649,8 @@ function buildArtificialSelection(project, manager) {
   }
   return {
     type,
-    radiusEarth: getRadiusValue(),
+    // The slider rounds to 0.01, which can push a typed radius over the time limit.
+    radiusEarth: clampRadiusValue(artificialUICache.radiusInput.valueAsNumber || 0),
     core: artificialUICache.core ? artificialUICache.core.value : '',
     starContext: artificialUICache.starContext ? artificialUICache.starContext.value : ''
   };
