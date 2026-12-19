@@ -7009,7 +7009,7 @@ setLanguageData({
         otherRequirements: {
           mantleBellows: {
             label: 'Mantle Bellows',
-            targetText: 'Sustain molten currents worldwide.',
+            targetText: 'Complete Mantle Bellows.',
           },
         },
       },
