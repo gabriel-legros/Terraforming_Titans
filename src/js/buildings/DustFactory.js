@@ -222,6 +222,22 @@ class DustFactory extends Building {
     const albedoLabel = document.createElement('span');
     colorControl.appendChild(albedoLabel);
 
+    if (window.electronWindowControls) {
+      colorInput.style.transformOrigin = 'top';
+      colorInput.addEventListener('click', event => {
+        const swatch = colorInput.getBoundingClientRect();
+        const albedo = albedoLabel.getBoundingClientRect();
+        if (albedo.bottom <= swatch.bottom || !navigator.userActivation.isActive) return;
+
+        // Electron anchors the picker to the last measured bounds. Include the wrapped label for this click.
+        event.preventDefault();
+        colorInput.style.scale = `1 ${(albedo.bottom + 4 - swatch.top) / swatch.height}`;
+        colorInput.getBoundingClientRect();
+        colorInput.showPicker();
+        colorInput.style.scale = '';
+      });
+    }
+
     const advancedButton = document.createElement('button');
     advancedButton.type = 'button';
     advancedButton.classList.add('dust-advanced-settings-button');
