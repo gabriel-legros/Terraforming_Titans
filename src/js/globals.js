@@ -78,6 +78,8 @@ const DIFFICULTY_SETTING_DEFAULTS = {
   fixedGoldenAsteroidInterval: false,
   liftersStrippingCap: false,
   orbitalCap: false,
+  orbitalCapMultiplier: 1,
+  orbitalCountMultiplier: 1,
   allowSpaceStorageBiomassWithdrawOnNonHumanDominion: false,
   disableMoltenSurfaceAttrition: false,
   noOverpopulationCylinders: false,

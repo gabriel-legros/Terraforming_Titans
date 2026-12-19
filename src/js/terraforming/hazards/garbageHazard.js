@@ -76,6 +76,8 @@ class GarbageHazard {
   constructor(manager) {
     this.manager = manager;
     this.androidAttritionRates = {};
+    this.pendingAndroidLoss = 0;
+    this.pendingAttritionSeconds = 0;
     this.clearedCategories = {};
     this.androidAttritionDelaySeconds = 0;
     this.permanentlyCleared = false;
@@ -495,7 +497,7 @@ class GarbageHazard {
     return appliedEffectCount > 0;
   }
 
-  update(deltaSeconds) {
+  update(deltaSeconds, accumulatedChanges = null) {
     if (!this.androidAttritionRates || deltaSeconds <= 0) {
       return;
     }
@@ -510,18 +512,6 @@ class GarbageHazard {
       }
     }
 
-    let resourcesState = null;
-    try {
-      resourcesState = resources;
-    } catch (error) {
-      resourcesState = null;
-    }
-
-    const androidResource = resourcesState?.colony?.androids;
-    if (!androidResource) {
-      return;
-    }
-
     let totalAttritionRate = 0;
     Object.values(this.androidAttritionRates).forEach((rate) => {
       if (Number.isFinite(rate)) {
@@ -533,26 +523,45 @@ class GarbageHazard {
       return;
     }
 
-    const currentAndroids = Number.isFinite(androidResource.value) ? androidResource.value : 0;
-    if (currentAndroids <= 0) {
+    const androidResource = resources.colony.androids;
+    const currentAndroids = androidResource.value;
+    // Androids already consumed this tick cannot also be destroyed by radiation.
+    const available = currentAndroids + Math.min(0, accumulatedChanges?.colony.androids || 0);
+    if (available <= 0) {
       return;
     }
 
-    const androidLoss = currentAndroids * totalAttritionRate * remainingSeconds;
-    if (androidLoss > 0) {
-      androidResource.value = Math.max(0, currentAndroids - androidLoss);
-      if (androidResource.modifyRate) {
-        androidResource.modifyRate(
-          -currentAndroids * totalAttritionRate,
-          getLocalizedRateSource(
-            'hazard:radioactiveAttrition',
-            'ui.resourceRates.sources.radioactiveAttrition',
-            'Radioactive Attrition'
-          ),
-          'hazard'
-        );
+    const androidLoss = Math.min(available, currentAndroids * totalAttritionRate * remainingSeconds);
+    androidResource.value -= androidLoss;
+    this.pendingAndroidLoss += androidLoss;
+    this.pendingAttritionSeconds += remainingSeconds;
+    if (!accumulatedChanges) {
+      this.applyPendingAndroidSalvage();
+    }
+  }
+
+  applyPendingAndroidSalvage() {
+    if (this.pendingAndroidLoss <= 0) {
+      return;
+    }
+    const source = getLocalizedRateSource(
+      'hazard:radioactiveAttrition',
+      'ui.resourceRates.sources.radioactiveAttrition',
+      'Radioactive Attrition'
+    );
+    const androids = resources.colony.androids;
+    androids.modifyRate(-this.pendingAndroidLoss / this.pendingAttritionSeconds, source, 'hazard');
+    for (const conversion of getMaintenanceConversionEntries(androids)) {
+      const target = resources[conversion.category][conversion.resource];
+      const amount = this.pendingAndroidLoss * conversion.value;
+      target.increase(amount, true);
+      target.modifyRate(amount / this.pendingAttritionSeconds, source, 'hazard');
+      if (!target.unlocked) {
+        target.enable();
       }
     }
+    this.pendingAndroidLoss = 0;
+    this.pendingAttritionSeconds = 0;
   }
 }
 

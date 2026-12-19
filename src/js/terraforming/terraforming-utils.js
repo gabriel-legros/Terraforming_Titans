@@ -107,7 +107,7 @@ function getCoverageTargetAmount(terraforming, coverageKey, targetCoverage) {
       ? terraforming.getZoneWeight(zone)
       : getZonePercentageFn(zone);
     const zoneArea = surfaceArea * zonePct;
-    total += estimateAmountForCoverage(targetCoverage, zoneArea, coverageScale);
+    total += estimateAmountForCoverage(targetCoverage, zoneArea, coverageScale, coverageKey);
   }
   return total;
 }

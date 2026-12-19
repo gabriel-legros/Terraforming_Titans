@@ -781,6 +781,10 @@ function getTemperatureMaintenanceImmuneTooltip() {
     )
   ];
 
+  if (terraforming.getActiveEffectMultiplier('temperatureMaintenancePenaltyMultiplier') < 1) {
+    description.push(getTerraformingSummaryText('temperature.maintenanceTooltip.vitrari'));
+  }
+
   for (const key in buildingMap) {
     const building = buildingMap[key];
     if (building?.temperatureMaintenanceImmune) {
@@ -2843,7 +2847,7 @@ function createWaterBox(row) {
     let total = 0;
     for (const zone of getZones()) {
       const zoneArea = surfaceArea * getZonePercentage(zone);
-      total += estimateAmountForCoverage(targetCoverage, zoneArea);
+      total += estimateAmountForCoverage(targetCoverage, zoneArea, undefined, coverageKey);
     }
     return total;
   }
@@ -3003,12 +3007,7 @@ function createWaterBox(row) {
     }
   }
 
-  function createLifeBox(row) {
-    const lifeBox = document.createElement('div');
-    lifeBox.classList.add('terraforming-box');
-    lifeBox.id = 'life-box';
-    const lifeInfo = document.createElement('span');
-    lifeInfo.classList.add('info-tooltip-icon');
+  function getLifeSummaryTooltipText() {
     const zoneLines = getZones().map(zone => {
       const pct = (getZonePercentage(zone) * 100).toFixed(1);
       return getTerraformingSummaryText(
@@ -3017,11 +3016,20 @@ function createWaterBox(row) {
         { label: getTerraformingZoneLabel(zone), percent: pct }
       );
     });
-    const lifeTooltipText = `${getTerraformingSummaryText(
-      'lifeSummary.tooltipIntro',
-      'Life is the pinnacle of the terraforming process.'
-    )}\n${zoneLines.join('\n')}`;
-    const lifeTooltip = attachDynamicInfoTooltip(lifeInfo, lifeTooltipText);
+    const intro = terraforming.requirements.lifeDesign.requiresPartialMelt
+      ? 'lifeSummary.partialMeltIntro'
+      : 'lifeSummary.tooltipIntro';
+    return [getTerraformingSummaryText(intro), ...zoneLines].join('\n');
+  }
+
+  function createLifeBox(row) {
+    const lifeBox = document.createElement('div');
+    lifeBox.classList.add('terraforming-box');
+    lifeBox.id = 'life-box';
+    const lifeInfo = document.createElement('span');
+    lifeInfo.classList.add('info-tooltip-icon');
+    const lifeTooltip = attachDynamicInfoTooltip(lifeInfo, getLifeSummaryTooltipText());
+    const partialMelt = terraforming.requirements.lifeDesign.requiresPartialMelt;
     // Use static text/placeholders, values will be filled by updateLifeBox
     lifeBox.innerHTML = `
       <h3>${getTerraformingText('ui.terraforming.lifeTitle', 'Life')}</h3>
@@ -3030,7 +3038,7 @@ function createWaterBox(row) {
           <tr>
             <th>${getTerraformingSummaryText('lifeSummary.labels.region', 'Region')}</th>
             <th>${getTerraformingSummaryText('lifeSummary.labels.coverage', 'Coverage (%)')}</th>
-            <th>${getTerraformingSummaryText('lifeSummary.labels.photoMultiplier', 'Photo Mult (%)')}</th>
+            <th id="life-growth-factor">${getTerraformingSummaryText(partialMelt ? 'lifeSummary.labels.silicateMelt' : 'lifeSummary.labels.photoMultiplier')}</th>
           </tr>
         </thead>
         <tbody>
@@ -3091,6 +3099,7 @@ function createWaterBox(row) {
       box: lifeBox,
       target: targetSpan,
       coverageOverall: lifeBox.querySelector('#life-coverage-overall'),
+      growthFactorLabel: lifeBox.querySelector('#life-growth-factor'),
       photoOverall: lifeBox.querySelector('#life-photo-overall'),
       thermodynamicsFluxLine: lifeBox.querySelector('#life-thermodynamics-flux-line'),
       thermodynamicsFlux: lifeBox.querySelector('#life-thermodynamics-flux'),
@@ -3167,22 +3176,12 @@ function updateLifeBox() {
         );
     }
 
-    const zoneLines = zones.map(zone => {
-      const pct = (getZonePercentage(zone) * 100).toFixed(1);
-      return getTerraformingSummaryText(
-        'lifeSummary.zoneDistribution',
-        '- {label}: {percent}%',
-        { label: getTerraformingZoneLabel(zone), percent: pct }
-      );
-    });
-    const tooltipText = `${getTerraformingSummaryText(
-      'lifeSummary.tooltipIntro',
-      'Life is the pinnacle of the terraforming process.'
-    )}\n${zoneLines.join('\n')}`;
-    els.infoTooltip.textContent = tooltipText;
+    const partialMelt = terraforming.requirements.lifeDesign.requiresPartialMelt;
+    const tooltipText = getLifeSummaryTooltipText();
+    if (els.infoTooltip.textContent !== tooltipText) setTooltipText(els.infoTooltip, tooltipText);
 
     if (els.thermodynamicsFluxLine) {
-      els.thermodynamicsFluxLine.style.display = gameSettings.lifeThermodynamics ? '' : 'none';
+      els.thermodynamicsFluxLine.style.display = gameSettings.lifeThermodynamics && !partialMelt ? '' : 'none';
     }
     if (els.thermodynamicsFlux) {
       const flux = terraforming.getLifeThermodynamicsFlux();
@@ -3240,13 +3239,19 @@ function updateLifeBox() {
       polar: terraforming.zonalCoverageCache['polar']?.biomass ?? 0
     };
 
+    const label = getTerraformingSummaryText(partialMelt ? 'lifeSummary.labels.silicateMelt' : 'lifeSummary.labels.photoMultiplier');
+    if (els.growthFactorLabel.textContent !== label) els.growthFactorLabel.textContent = label;
+    const overall = partialMelt ? (getSilicateMeltFraction(terraforming.temperature.value) * 100).toFixed(2) : '-';
+    if (els.photoOverall.textContent !== overall) els.photoOverall.textContent = overall;
     // Update life coverage display
     if (els.coverageOverall) els.coverageOverall.textContent = (avgBiomassCoverage * 100).toFixed(2);
     zones.forEach(zone => {
       els.coverageByZone[zone].textContent = (zoneCoverage[zone] * 100).toFixed(2);
-      const baseSurfaceSolarFlux = terraformingParameters.gameplay.solar.solarPanelBaseLuminosity;
-      const photosynthesisMultiplier = terraforming.calculateZonalSurfaceSolarFlux(zone) / baseSurfaceSolarFlux;
-      els.photoByZone[zone].textContent = (photosynthesisMultiplier * 100).toFixed(2);
+      const fraction = partialMelt
+        ? getSilicateMeltFraction(terraforming.temperature.zones[zone].value)
+        : terraforming.calculateZonalSurfaceSolarFlux(zone) / terraformingParameters.gameplay.solar.solarPanelBaseLuminosity;
+      const text = (fraction * 100).toFixed(2);
+      if (els.photoByZone[zone].textContent !== text) els.photoByZone[zone].textContent = text;
     });
   }
 
@@ -3695,7 +3700,7 @@ function updateLifeBox() {
     )];
     try {
       const pressureBar = terraforming.calculateTotalPressure() / 100;
-      const gSurface = terraforming.celestialParameters.gravity || 9.81;
+      const gSurface = terraforming.celestialParameters.gravity ?? 9.81;
       const composition = terraforming.calculateAtmosphericComposition().composition || {};
       const radius_km = terraforming.celestialParameters.radius || 0;
       const area_m2 = 4 * Math.PI * Math.pow(radius_km * 1000, 2);
@@ -3942,7 +3947,7 @@ function updateLifeBox() {
     try {
       const surfAlb = terraforming.luminosity.surfaceAlbedo;
       const pressureBar = (typeof terraforming.calculateTotalPressure === 'function') ? (terraforming.calculateTotalPressure() / 100) : 0;
-      const gSurface = terraforming.celestialParameters.gravity || 9.81;
+      const gSurface = terraforming.celestialParameters.gravity ?? 9.81;
       const compInfo = (typeof terraforming.calculateAtmosphericComposition === 'function') ? terraforming.calculateAtmosphericComposition() : { composition: {} };
       const composition = compInfo.composition || {};
       // Build shortwave aerosol columns (kg/m^2)

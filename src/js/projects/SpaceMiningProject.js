@@ -1254,7 +1254,7 @@ class SpaceMiningProject extends SpaceshipProject {
     let total = 0;
     for (const zone of getZones()) {
       const zoneArea = surfaceArea * getZonePercentage(zone);
-      total += estimateAmountForCoverage(targetEntry.coverageTarget, zoneArea);
+      total += estimateAmountForCoverage(targetEntry.coverageTarget, zoneArea, undefined, 'liquidCO2');
     }
     return total;
   }
@@ -1287,7 +1287,7 @@ class SpaceMiningProject extends SpaceshipProject {
     let total = 0;
     for (const zone of getZones()) {
       const zoneArea = surfaceArea * getZonePercentage(zone);
-      total += estimateAmountForCoverage(terraforming.waterTarget, zoneArea);
+      total += estimateAmountForCoverage(terraforming.waterTarget, zoneArea, undefined, 'liquidWater');
     }
     return total;
   }
@@ -1320,7 +1320,7 @@ class SpaceMiningProject extends SpaceshipProject {
         amount += accumulatedChanges?.surface?.ice || 0;
       }
       amount += vaporAmount * zoneWeight;
-      totalCoverage += estimateCoverage(amount, zoneArea) * zoneWeight;
+      totalCoverage += estimateCoverage(amount, zoneArea, undefined, 'liquidWater') * zoneWeight;
     }
     return Math.max(0, Math.min(totalCoverage, 1));
   }
@@ -1377,7 +1377,7 @@ class SpaceMiningProject extends SpaceshipProject {
         current += (terraforming.zonalSurface.liquidCO2[zone] || 0)
           + (terraforming.zonalSurface.dryIce[zone] || 0);
       }
-      limit += estimateAmountForCoverage(threshold, zoneArea);
+      limit += estimateAmountForCoverage(threshold, zoneArea, undefined, coverageKey);
     }
     if (coverageKey === 'liquidWater') {
       current += accumulatedChanges?.surface?.liquidWater || 0;

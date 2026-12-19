@@ -113,7 +113,7 @@ function _simulateSurfaceFlow(zonalInput, durationSeconds, zonalTemperatures, zo
                 : undefined;
             liquidCoverage = Number.isFinite(cacheLiquidCov)
                 ? cacheLiquidCov
-                : estimateCoverageFn(surfaceLiquid, zoneArea);
+                : estimateCoverageFn(surfaceLiquid, zoneArea, undefined, liquidCoverageType);
         }
 
         zoneAreas[zone] = zoneArea;
@@ -388,7 +388,7 @@ function simulateSurfaceHydrogenFlow(zonalHydrogenInput, durationSeconds, zonalT
                 : undefined;
             liquidCoverage = Number.isFinite(cacheLiquidCov)
                 ? cacheLiquidCov
-                : estimateCoverageFn(surfaceLiquid, zoneArea);
+                : estimateCoverageFn(surfaceLiquid, zoneArea, undefined, 'liquidHydrogen');
         }
         zoneAreas[zone] = zoneArea;
         liquidAreas[zone] = Math.max(1, zoneArea * Math.max(0, liquidCoverage));

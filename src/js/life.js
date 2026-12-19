@@ -780,11 +780,13 @@ class LifeDesign {
       const requirements = getActiveLifeDesignRequirements();
       const optimal = requirements.optimalGrowthTemperatureBaseK + this.optimalGrowthTemperature.getEffectiveValue();
       const tolerance = this.getGrowthTemperatureToleranceWidth();
-      if (tolerance <= 0) {
-          return zoneData.day === optimal ? 1 : 0;
-      }
       const diff = zoneData.day - optimal;
-      return Math.exp(-(diff * diff) / (2 * tolerance * tolerance));
+      const growth = tolerance <= 0 ? Number(diff === 0) : Math.exp(-(diff * diff) / (2 * tolerance * tolerance));
+      if (!requirements.requiresPartialMelt) return growth;
+
+      // Crystal–melt contact peaks at equal shares and vanishes in either pure phase.
+      const melt = getSilicateMeltFraction(zoneData.value);
+      return growth * 4 * melt * (1 - melt);
   }
 
   // Returns an object with temperature growth multiplier for all zones
@@ -1909,6 +1911,13 @@ class LifeManager extends EffectableEntity {
       decayTargetsByZone[zoneName] = targetDecay;
     });
 
+    if (process.decay.recycleOverflow) {
+      // Capacity losses were already excluded from growth. Settle them once through the decay recipe.
+      for (const zone of zones) {
+        decayTargetsByZone[zone] += overflowDecayByZone[zone];
+        overflowDecayByZone[zone] = 0;
+      }
+    }
     const decayPlan = calculateDecayPlan(
       decayTargetsByZone,
       [naturalDecayAtmosphericDeltas, growthAtmosphericDeltas],
@@ -2228,6 +2237,14 @@ class LifeManager extends EffectableEntity {
         [supportedDecayByZone, decayReason],
       ].forEach(([decayByZone, reason]) => {
         const totalDecay = zones.reduce((total, zoneName) => total + decayByZone[zoneName], 0);
+        for (const material in plan.decayPerBiomass.buried) {
+          const amount = totalDecay * plan.decayPerBiomass.buried[material];
+          if (accumulatedSpecialChanges) {
+            accumulateSpecialPlanetaryMassImport(accumulatedSpecialChanges, reason, material, amount, true, 'life');
+          } else if (hasDynamicMassEnabled(terraforming, currentPlanetParameters)) {
+            addDynamicWorldPlanetaryMaterial(terraforming, material, amount);
+          }
+        }
         Object.entries(plan.decayPerBiomass.globalSurface || {}).forEach(([resourceKey, coef]) => {
           if (coef <= 0 || totalDecay <= 0) return;
           const delta = totalDecay * coef;

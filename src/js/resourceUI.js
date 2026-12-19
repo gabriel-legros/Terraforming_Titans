@@ -411,7 +411,7 @@ function getLiquidCoverageTargetAmount(terraformingState, coverageKey, targetCov
   let total = 0;
   for (const zone of getZones()) {
     const zoneArea = surfaceArea * getZonePercentage(zone);
-    total += estimateAmountForCoverage(targetCoverage, zoneArea);
+    total += estimateAmountForCoverage(targetCoverage, zoneArea, undefined, coverageKey);
   }
   return total;
 }
@@ -2220,15 +2220,17 @@ function getDisplayConsumptionRates(resource) {
     if (!building.displayConsumptionAtMaxProductivity) {
       continue;
     }
+    const capacityResources = building.ignoreResourceForProductivityResourceDisplay;
+    if (capacityResources && !capacityResources[resource.category]?.[resource.name]) {
+      continue;
+    }
     const { amount, ignoreProductivity } = building.getConsumptionResource(resource.category, resource.name);
     if (amount <= 0 || building.active <= 0n) {
       continue;
     }
     const sourceName = building.getRateSource();
     const current = adjustedBySource[sourceName] || 0;
-    const displayFactor = building.ignoreResourceForProductivityResourceDisplay
-      ? building.displayProductivity
-      : 1;
+    const displayFactor = capacityResources ? building.displayProductivity : 1;
     const displayRate = ignoreProductivity
       ? current
       : building.getProjectedConsumptionRate(resource.category, resource.name, {

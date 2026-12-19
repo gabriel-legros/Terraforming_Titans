@@ -561,11 +561,13 @@ class ResourceCycle {
     }
 
     const currentLiquid = availableLiquid + (changes[surfaceBucket][liquidKey] || 0);
+    // Existing liquid can flash to vapor even when there is no equilibrium boiling point.
+    const boilingThreshold = boilingPoint ?? (liquidForbidden ? this.tripleTemperature : undefined);
     if (currentLiquid > 0
       && typeof zoneTemperature === 'number'
-      && Number.isFinite(boilingPoint)
-      && zoneTemperature > boilingPoint) {
-      const diff = zoneTemperature - boilingPoint;
+      && Number.isFinite(boilingThreshold)
+      && zoneTemperature > boilingThreshold) {
+      const diff = zoneTemperature - boilingThreshold;
       let activation = 1;
       const transitionRange = this.boilTransitionRange || 0;
       if (transitionRange > 0) {
@@ -591,7 +593,7 @@ class ResourceCycle {
           { bucket: surfaceBucket, key: liquidKey, perTon: -1 },
           { bucket: 'atmosphere', key: atmosphereKey, perTon: 1 },
         ],
-        boilingPoint,
+        boilingThreshold,
         Infinity
       );
     }

@@ -1040,7 +1040,7 @@
       if (!this.elements.container) return;
       const w = this.elements.container.clientWidth;
       const h = this.elements.container.clientHeight;
-      if (w === 0 || h === 0) return;
+      if (w === 0 || h === 0 || (w === this.width && h === this.height)) return;
       this.width = w;
       this.height = h;
       this.camera.aspect = w / h;
@@ -1179,7 +1179,7 @@
           sand = c.fineSand;
         } else {
           const area = (t.celestialParameters.surfaceArea || 0) * getZonePercentage(zone);
-          w = estimateCoverage(t.zonalSurface.liquidWater[zone] || 0, area, 0.0001);
+          w = estimateCoverage(t.zonalSurface.liquidWater[zone] || 0, area, 0.0001, 'liquidWater');
           i = estimateCoverage(t.zonalSurface.ice[zone] || 0, area, 0.0001 * 100);
           b = estimateCoverage(t.zonalSurface.biomass[zone] || 0, area, 0.0001 * 100000);
           hb = estimateCoverage(t.zonalSurface.hazardousBiomass[zone] || 0, area, 0.0001 * 100000);

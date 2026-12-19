@@ -201,7 +201,8 @@ var terraformingParameters = {
     },
     planetaryImportDensityKgM3: {
       metal: 7800,
-      silicon: 2650
+      silicon: 2650,
+      radioactiveWaste: 10000
     },
     stellarEvolution: {
       jupiterMassKg: 1.89813e27,
@@ -244,7 +245,8 @@ var terraformingParameters = {
       resourceElementFractions: {
         material: {
           metal: { iron: 1 },
-          silicon: { silicon: 1 }
+          silicon: { silicon: 1 },
+          radioactiveWaste: { uranium: 1 }
         },
         surface: {
           liquidWater: { hydrogen: 2.01588 / 18.01528, oxygen: 15.9994 / 18.01528 },
@@ -387,7 +389,7 @@ var terraformingParameters = {
       liquidAlbedo: 0.15,
       solidAlbedo: 0.75,
       triplePointTemperatureK: 54.361,
-      triplePointPressurePa: 1.146e3,
+      triplePointPressurePa: 146.3,
       criticalPointTemperatureK: 154.581,
       criticalPointPressurePa: 5.043e6,
       boilingPointTemperatureK: 90.188,
@@ -600,7 +602,8 @@ var terraformingParameters = {
       shrilek: [{ target: 'project', targetId: 'undergroundExpansion', type: 'undergroundDepthMultiplier', value: 2 }],
       vanadophore: [{ target: 'colony', targetId: 'aerostat_colony', type: 'aerostatSupportMultiplier', value: 1.2 }],
       yggies: [{ target: 'building', targetId: 'biodome', type: 'biodomeEffectivenessMultiplier', value: 2 }],
-      shiivert: [{ target: 'population', type: 'androidWasteWorkerBonus', value: 1, tonsPerAndroid: 10 }]
+      shiivert: [{ target: 'population', type: 'androidWasteWorkerBonus', value: 1, tonsPerAndroid: 10 }],
+      vitrari: [{ target: 'terraforming', type: 'temperatureMaintenancePenaltyMultiplier', value: 0.5 }]
     },
     neutronStarMerging: {
       neutronStars: 1_000_000_000,
@@ -703,6 +706,8 @@ var terraformingParameters = {
     },
     coverage: {
       defaultScale: 0.0001,
+      smallPoolBreakpoint: 1e-6,
+      smallPoolOffset: 1e-21,
       curveBreakpoint: 0.002926577381,
       linearSlope: 50,
       logarithmicIntercept: 1

@@ -90,6 +90,8 @@ function cacheSettingsElements() {
     liftersStrippingCapTooltip: document.getElementById('lifters-stripping-cap-tooltip'),
     orbitalCapToggle: document.getElementById('orbital-cap-toggle'),
     orbitalCapTooltip: document.getElementById('orbital-cap-tooltip'),
+    orbitalCapMultiplierInput: document.getElementById('orbital-cap-multiplier-input'),
+    orbitalCountMultiplierInput: document.getElementById('orbital-count-multiplier-input'),
     allowSpaceStorageBiomassWithdrawOnNonHumanDominionToggle: document.getElementById('allow-space-storage-biomass-withdraw-on-non-human-dominion-toggle'),
     disableMoltenSurfaceAttritionToggle: document.getElementById('disable-molten-surface-attrition-toggle'),
     disableMoltenSurfaceAttritionTooltip: document.getElementById('disable-molten-surface-attrition-tooltip'),
@@ -334,6 +336,8 @@ function updateDifficultyLockUI() {
     cached.fixedGoldenAsteroidIntervalToggle,
     cached.liftersStrippingCapToggle,
     cached.orbitalCapToggle,
+    cached.orbitalCapMultiplierInput,
+    cached.orbitalCountMultiplierInput,
     cached.allowSpaceStorageBiomassWithdrawOnNonHumanDominionToggle,
     cached.disableMoltenSurfaceAttritionToggle,
     cached.noOverpopulationCylindersToggle,
@@ -458,6 +462,10 @@ function wireDifficultyMultiplierInput(input, settingId) {
       }
       gameSettings[settingId] = parsed;
       applyDifficultySettingEffects();
+      if (settingId === 'orbitalCountMultiplier' || settingId === 'orbitalCapMultiplier') {
+        followersManager.markUIDirty();
+        updateFollowersUI();
+      }
       if (settingId === 'rwgEffectEffectiveness') {
         applyRWGEffects();
         updateRWGEffectsUI();
@@ -552,6 +560,8 @@ function updateDifficultySettingInputs() {
     galaxyThreatScalingMultiplier: cached.galaxyThreatScalingMultiplierInput,
     invasionMultiplier: cached.invasionMultiplierInput,
     artificialWorldConstructionTimeMultiplier: cached.artificialWorldConstructionTimeMultiplierInput,
+    orbitalCountMultiplier: cached.orbitalCountMultiplierInput,
+    orbitalCapMultiplier: cached.orbitalCapMultiplierInput,
     rwgRewardsCap: cached.rwgRewardsCapInput,
     rwgEffectEffectiveness: cached.rwgEffectEffectivenessInput,
     workersPerAndroid: cached.workersPerAndroidInput,
@@ -1453,11 +1463,7 @@ function addSettingsListeners() {
   if (cached.orbitalCapTooltip) {
     attachDynamicInfoTooltip(
       cached.orbitalCapTooltip,
-      t(
-        'ui.settings.orbitalCapTooltip',
-        {},
-        'When enabled, available Orbitals cannot exceed the current world geometric land value.'
-      )
+      t('ui.settings.orbitalCapTooltip')
     );
   }
 
@@ -1543,6 +1549,8 @@ function addSettingsListeners() {
   wireDifficultyMultiplierInput(cached.galaxyThreatScalingMultiplierInput, 'galaxyThreatScalingMultiplier');
   wireDifficultyMultiplierInput(cached.invasionMultiplierInput, 'invasionMultiplier');
   wireDifficultyMultiplierInput(cached.artificialWorldConstructionTimeMultiplierInput, 'artificialWorldConstructionTimeMultiplier');
+  wireDifficultyMultiplierInput(cached.orbitalCountMultiplierInput, 'orbitalCountMultiplier');
+  wireDifficultyMultiplierInput(cached.orbitalCapMultiplierInput, 'orbitalCapMultiplier');
   wireDifficultyNullableCapInput(cached.rwgRewardsCapInput, 'rwgRewardsCap');
   wireDifficultyMultiplierInput(cached.rwgEffectEffectivenessInput, 'rwgEffectEffectiveness');
   wireDifficultyMultiplierInput(cached.workersPerAndroidInput, 'workersPerAndroid');

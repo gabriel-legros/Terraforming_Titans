@@ -556,7 +556,16 @@ function createSpaceStorageProject(resources) {
       return amount;
     },
     getResourceCapLimit(resourceKey) {
-      return resources.spaceStorage[resourceKey]?.cap || Infinity;
+      return resources.spaceStorage[resourceKey]?.cap ?? Infinity;
+    },
+    getStorageFreeSpaceForTick(accumulatedChanges) {
+      let used = 0;
+      for (const resourceKey in resources.spaceStorage) {
+        const pending = accumulatedChanges?.spaceStorage?.[resourceKey] || 0;
+        const balance = Math.max(0, this.getStoredResourceValue(resourceKey) + pending);
+        used += Math.min(balance, this.getResourceCapLimit(resourceKey));
+      }
+      return Math.max(0, this.maxStorage - used);
     },
     reconcileUsedStorage() {
       let total = 0;

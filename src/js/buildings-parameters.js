@@ -70,7 +70,7 @@ const buildingsParameters = {
     consumption: { colony : {energy : 10000}, surface: { ice: 1 } },
     realisticEnergyConsumption: 4_700,
     production: { colony: { water: 1 } },
-    zonalSurfaceTransfer: {
+    resourceTransfer: {
       input: { category: 'surface', resource: 'ice' },
       output: { category: 'colony', resource: 'water' }
     },
@@ -92,7 +92,7 @@ const buildingsParameters = {
     consumption: { colony : {energy : 10000}, surface: {liquidWater: 1000 } },
     realisticEnergyConsumption: 20_000,
     production: { colony: { water: 1000 } },
-    zonalSurfaceTransfer: {
+    resourceTransfer: {
       input: { category: 'surface', resource: 'liquidWater' },
       output: { category: 'colony', resource: 'water' }
     },
@@ -113,6 +113,10 @@ const buildingsParameters = {
     cost: { colony: { components: 10, electronics: 1 } },
     consumption: { atmospheric: { atmosphericWater: 1 } },
     production: { colony: { water: 1 } },
+    resourceTransfer: {
+      input: { category: 'atmospheric', resource: 'atmosphericWater' },
+      output: { category: 'colony', resource: 'water' }
+    },
     storage: {},
     dayNightActivity: false,
     canBeToggled: true,
@@ -1371,7 +1375,7 @@ const buildingsParameters = {
     cost: { colony: { metal: 200, components: 20 } },
     consumption: { colony: { energy: 500000 }, surface: { trash: 100 }, atmospheric: { oxygen: 106.67 } },
     realisticEnergyConsumption: 62_500,
-    production: { atmospheric: { carbonDioxide: 146.67 } },
+    production: { atmospheric: { carbonDioxide: 146.67, atmosphericWater: 60 } },
     factoryHeatCoefficient: 1,
     defaultRecipe: 'trash',
     recipes: {
@@ -1379,7 +1383,7 @@ const buildingsParameters = {
         shortName: '',
         consumption: { colony: { energy: 500000 }, surface: { trash: 100 }, atmospheric: { oxygen: 106.67 } },
         realisticEnergyConsumption: 62_500,
-        production: { atmospheric: { carbonDioxide: 146.67 } }
+        production: { atmospheric: { carbonDioxide: 146.67, atmosphericWater: 60 } }
       },
       hazardousBiomass: {
         shortName: '',
@@ -1387,7 +1391,7 @@ const buildingsParameters = {
         disabledByBuildingFlag: 'disableHazardousBiomassIncineratorRecipe',
         consumption: { colony: { energy: 50000 }, surface: { hazardousBiomass: 10 }, atmospheric: { oxygen: 10.667 }, special : {spaceships : 0.001} },
         realisticEnergyConsumption: 6_250,
-        production: { atmospheric: { carbonDioxide: 14.667 } }
+        production: { atmospheric: { carbonDioxide: 14.667, atmosphericWater: 6 } }
       }
     },
     alwaysShowProduction: true,
@@ -1449,7 +1453,7 @@ const buildingsParameters = {
     cost: { colony: { metal: 600, components: 60, electronics: 20 } },
     consumption: { colony: { androids: 10, energy: 100_000_000 }, surface: { radioactiveWaste: 10 } },
     realisticEnergyConsumption: 830_000,
-    production: { colony: { metal: 10 } },
+    production: { colony: { metal: 10 }, surface: { scrapMetal: 0.84, junk: 0.16 } },
     factoryHeatCoefficient: 1,
     alwaysShowProduction: true,
     alwaysShowConsumption: true,

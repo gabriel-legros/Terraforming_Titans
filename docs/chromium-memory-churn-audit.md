@@ -131,6 +131,22 @@ With `test_saves/debug/performance.json` loaded in Chromium at 1400 × 950, rest
 - In the patched two-minute run with the default sidebar, the save made 30 automatic disk trips. All ten longest gaps between scene updates overlapped travel, with a maximum gap of 770 ms. The inventory counts stayed flat. End-to-end frame rates varied across runs, so these measurements establish a reduction in repeated cap calculations and leave the player's progressive slowdown unresolved.
 - With the storage sidebar open, frame rate fell from about 20 to 14 FPS in two runs. A third run spent all four 30-second windows between 13.1 and 13.7 FPS. After its 27 trips, alternating renders of that session and a fresh load of the same save took 5.7 and 5.6 ms respectively. Both had 17 inventory rows, and the aged session had zero pending transfers at every sample. The ordinary render did not retain a growing cost in that comparison.
 
+### 2026-12-09 - Garbage hazard on Gabbag
+
+With the Gabbag equilibration save loaded in Chromium, pause the game, vary all five waste stockpiles between 25% and 75% of their initial amounts, and run the hazard penalties, android attrition, and garbage card refresh together. Across three batches of 1,000 updates, the card kept five rows and the listener count stayed flat after forced GC. Across five reloads, each previous garbage hazard instance was collectible and the document kept one garbage card.
+
+A mutation observer on the card recorded 400 DOM mutations across 100 refreshes with fixed stockpiles and both progress labels visible. Each refresh replaced three text nodes and rewrote the status class. The card now updates those labels and the class only when the displayed value changes. The same 100 refreshes produced zero mutations. The status and progress labels also updated correctly at 50%, 5%, and zero waste remaining.
+
+With the player save `memory_creep_up.json`, advance two hours of game time on the Hazards tab in one-second logic and render steps, including normal autosave rotation. Forced-GC heap rose by 3.98 MiB in the first simulated hour and 0.27 MiB in the second. V8's code category accounted for 3.61 MiB and 0.22 MiB of those respective increases in the heap snapshots. The one- and two-hour checkpoints each contained one garbage hazard, 46,872 DOM nodes, 9,017 listeners, and ten occupied autosave slots.
+
+On Windows, two Chromium sessions ran the same save at 1× with the Hazards tab visible. One kept the saved garbage stockpiles and the other cleared them. At minutes 1, 8, and 16, total process private memory immediately after forced GC was 429, 432, and 437 MiB for the active hazard and 427, 426, and 433 MiB for the cleared copy. Both ended with 9,017 listeners.
+
+The unmodded Electron game opens this save on the World view. It reset the WebGL canvas width and height on every rendered frame. In seven seconds at a fixed 451 × 451 size, Chromium observed 164 calls to `renderer.setSize` and 328 canvas attribute mutations. The visualizer now checks its cached dimensions before resizing. A second seven-second run drew 186 frames with zero size writes. At device pixel ratio 2, resizing the container and revealing it after a hidden resize both updated the drawing buffer and camera aspect correctly.
+
+In isolated Electron profiles on Windows, process private memory sampled while the World view was running at 1× went from 679 MiB at minute 1 to 696 MiB at minute 12. At 8× the summed process working set peaked at 1,071 MiB at minute 2 and fell to 967 MiB one minute later. Both runs used the original resize behavior.
+
+For the desktop comparison, keep the saved stockpiles in both copies and mark the hazard permanently cleared in one. At each checkpoint, stop the game loop for half a second, force GC, sample the processes, then resume. With the original resize behavior, private memory from minute 1 to minute 8 went from 509.5 to 506.5 MiB with active penalties and from 504.9 to 499.6 MiB with cleared penalties. Both finished at 25.2 MiB of live JavaScript heap with 11 geometries and 9 textures. These checks establish redundant rendering work and leave the reported multi-hour Windows memory growth unresolved.
+
 ## Findings and Fixes
 
 ### Retained listeners and lifecycle cleanup

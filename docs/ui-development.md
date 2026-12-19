@@ -77,6 +77,7 @@ Project cards survive travel and `projectsUI.js` rebinds new project instances t
 - Use `getStatusColor(...)` and `getStatusProgressBackground(...)` instead of hard-coded success/failure colors.
 - Use localized `Resource.displayName` values for player-facing costs and labels.
 - Resource-rate maps use stable source ids: `building:<id>`, `project:<id>`, or registered namespaced ids. Gameplay queries ids; only UI rendering calls `getRateSourceDisplayName`.
+- Recycling facilities use `ignoreResourceForProductivityResourceDisplay` to show cleanup capacity for the listed inputs of the active recipe. Operating inputs and maintenance use actual productivity.
 - Red building/project costs use a dynamic tooltip with relevant required and available amounts. Show reserve and shortfall details only when an expansion reserve applies.
 
 ## Verification and Triage

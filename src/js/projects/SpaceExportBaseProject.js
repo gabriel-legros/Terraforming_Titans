@@ -887,7 +887,7 @@ class SpaceExportBaseProject extends SpaceshipProject {
       return 0;
     }
 
-    const currentCoverage = this.calculateCoverageForTotalAmount(zoneEntries, totalAmount);
+    const currentCoverage = this.calculateCoverageForTotalAmount(zoneEntries, totalAmount, coverageKey);
     if (currentCoverage <= this.disableCoverageThreshold) {
       return totalAmount;
     }
@@ -896,7 +896,7 @@ class SpaceExportBaseProject extends SpaceshipProject {
     let high = totalAmount;
     for (let i = 0; i < 24; i += 1) {
       const mid = (low + high) / 2;
-      const coverage = this.calculateCoverageForTotalAmount(zoneEntries, mid);
+      const coverage = this.calculateCoverageForTotalAmount(zoneEntries, mid, coverageKey);
       if (coverage >= this.disableCoverageThreshold) {
         high = mid;
       } else {
@@ -907,7 +907,7 @@ class SpaceExportBaseProject extends SpaceshipProject {
     return high;
   }
 
-  calculateCoverageForTotalAmount(zoneEntries, totalAmount) {
+  calculateCoverageForTotalAmount(zoneEntries, totalAmount, coverageKey) {
     if (totalAmount <= 0) {
       return 0;
     }
@@ -922,7 +922,7 @@ class SpaceExportBaseProject extends SpaceshipProject {
 
     zoneEntries.forEach((entry) => {
       const amount = entry.amount * scale;
-      const coverage = estimateCoverage(amount, entry.zoneArea);
+      const coverage = estimateCoverage(amount, entry.zoneArea, undefined, coverageKey);
       const weight = totalWeight > 0 ? entry.weight : 1;
       weightedCoverage += coverage * (weight / weightDivisor);
     });

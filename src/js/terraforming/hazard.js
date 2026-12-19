@@ -633,7 +633,7 @@ class HazardManager {
     }
 
     if (this.garbageHazard && this.hasHazardParameters('garbage')) {
-      this.garbageHazard.update(deltaSeconds);
+      this.garbageHazard.update(deltaSeconds, options.accumulatedChanges);
     } else if (this.garbageHazard) {
       this.garbageHazard.androidAttritionRates = {};
     }
@@ -649,6 +649,9 @@ class HazardManager {
   }
 
   applyPostClampResourceProduction() {
+    if (this.garbageHazard) {
+      this.garbageHazard.applyPendingAndroidSalvage();
+    }
     if (this.pulsarHazard && this.pulsarHazard.applyPendingSurfaceSalvage) {
       this.pulsarHazard.applyPendingSurfaceSalvage();
     }

@@ -112,6 +112,8 @@
     <script src="src/js/game-state-reset.js"></script>
     <script src="src/js/effectable-entity.js"></script>
     <script src="src/js/rwg/rwgHazardHelper.js"></script>
+    <script src="src/js/terraforming/zones.js"></script>
+    <script src="src/js/terraforming/world-geometry.js"></script>
     <script src="src/js/rwg/rwg.js"></script>
     <script src="src/js/rwg/rwgEquilibrate.js"></script>
     <script src="src/js/rwg/rwgEffects.js"></script>
@@ -121,7 +123,6 @@
     <script src="vendor/three-0.158.0.min.js"></script>
     <script src="src/js/numbers.js"></script>
     <script src="src/js/globals.js"></script>
-    <script src="src/js/terraforming/world-geometry.js"></script>
     <script src="src/js/terraforming/stellar-evolution.js"></script>
     <script src="src/js/buildCount.js"></script>
     <script src="src/js/tab.js"></script>
@@ -310,7 +311,6 @@
     <script src="src/js/terraforming/ammonia-cycle.js"></script>
     <script src="src/js/terraforming/oxygen-cycle.js"></script>
     <script src="src/js/terraforming/nitrogen-cycle.js"></script>
-    <script src="src/js/terraforming/zones.js"></script>
     <script src="src/js/precise-decimal.js"></script>
     <script src="src/js/terraforming/zonal-resources.js"></script>
     <script src="src/js/terraforming/terraforming-utils.js"></script>
@@ -1441,9 +1441,15 @@
                 </details>
                 <details class="difficulty-spoiler-section">
                   <summary data-i18n="ui.settings.postWorld11Difficulty">Post-World 11</summary>
-                  <div class="settings-grid settings-grid-difficulty settings-grid-difficulty-toggles">
+                  <div class="settings-grid settings-grid-difficulty settings-grid-difficulty-mixed">
                     <label class="settings-option difficulty-toggle-option">
                       <input type="checkbox" id="orbital-cap-toggle"> <span data-i18n="ui.settings.orbitalCap">Orbital cap</span> <span id="orbital-cap-tooltip" class="info-tooltip-icon">&#9432;</span>
+                    </label>
+                    <label class="settings-option difficulty-multiplier-option">
+                      <span data-i18n="ui.settings.orbitalCapMultiplier"></span> <input type="text" id="orbital-cap-multiplier-input" value="1">
+                    </label>
+                    <label class="settings-option difficulty-multiplier-option">
+                      <span data-i18n="ui.settings.orbitalCountMultiplier"></span> <input type="text" id="orbital-count-multiplier-input" value="1">
                     </label>
                   </div>
                 </details>
